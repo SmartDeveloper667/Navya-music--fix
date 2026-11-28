@@ -9,7 +9,7 @@
 
 [![💬 Support Group](https://img.shields.io/badge/💬_SUPPORT-SMART_MUSIC_SUPPORT-7C3AED?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/SMART_MUSIC_SUPPORT)
 
-[![GitHub](https://img.shields.io/badge/POWERED_BY-NAVYA_X_MUSIC-black?style=for-the-badge&logo=github&logoColor=white)](https://github.com/smartop9082/ArtistMusic)
+[![GitHub](https://img.shields.io/badge/POWERED_BY-SMART BOY-black?style=for-the-badge&logo=github&logoColor=white)](https://github.com/smartop9082/ArtistMusic)
 
 </div>
 

@@ -135,6 +135,8 @@ class YouTube:
         candidates = sorted([
             path for path in glob.glob(pattern)
             if not path.endswith((".part", ".ytdl", ".info.json", ".temp"))
+            and os.path.isfile(path)
+            and not self.is_bad_media_file(path)
         ])
 
         video_exts = {".mp4", ".mkv", ".webm", ".mov"}
@@ -153,10 +155,8 @@ class YouTube:
                 if Path(path).suffix.lower() in audio_exts:
                     return path
 
-        for path in candidates:
-            if os.path.isdir(path):
-                continue
-            return path
+        # Never return an unrelated file (for example, an MP3 for a video
+        # request). If the requested media type is not present, report failure.
         return None
 
     def get_cookies(self):
@@ -382,12 +382,12 @@ class YouTube:
                                 last_log = downloaded
                     
                     # Verify file was created and has content
-                    if os.path.exists(tmp_path) and os.path.getsize(tmp_path) > 0:
-                        # Sniff first bytes: reject JSON / HTML / text error bodies
-                        with open(tmp_path, "rb") as _f:
-                            head = _f.read(512).lstrip()
-                        if head[:1] in (b"{", b"[", b"<") or head[:5].lower() in (b"error", b"<!doc"):
-                            logger.error(f"❌ API sent non-media data for {video_id}: {head[:120]!r}")
+                    if os.path.exists(tmp_path) and os.path.getsize(tmp_path) >= 1024:
+                        # Reject tiny, JSON, HTML, and text error responses before caching.
+                        if self.is_bad_media_file(tmp_path):
+                            with open(tmp_path, "rb") as _f:
+                                head = _f.read(120).lstrip()
+                            logger.error(f"❌ API sent invalid media for {video_id}: {head!r}")
                             os.remove(tmp_path)
                             return None
                         # Never overwrite an existing cached file
@@ -436,6 +436,8 @@ class YouTube:
         existing_files = [
             f for f in glob.glob(f"{filename_pattern}.*")
             if not f.endswith('.part')
+            and os.path.isfile(f)
+            and not self.is_bad_media_file(f)
         ]
         
         if video:

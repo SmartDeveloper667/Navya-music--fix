@@ -171,12 +171,18 @@ async def ai_auto_reply(_, message: types.Message):
 
     is_private = message.chat.type == ChatType.PRIVATE
 
-    # Group replies are for standalone messages only: ignore replies/quotes.
+    # In groups, answer standalone messages and follow-ups to Navya's
+    # own messages. Ignore replies to other members' messages.
     if not is_private:
-        if not GROUPS_ENABLED or message.reply_to_message is not None:
+        if not GROUPS_ENABLED:
             return
         if message.sticker:
             return
+        if message.reply_to_message is not None:
+            me = await app.get_me()
+            replied_user = message.reply_to_message.from_user
+            if not replied_user or replied_user.id != me.id:
+                return
         if not text or await _mentions_other_user(message, text):
             return
 

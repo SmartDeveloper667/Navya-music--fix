@@ -153,8 +153,8 @@ async def ai_auto_reply(_, message: types.Message):
 
     async with lock:
         try:
-            _save(chat_id, "user", prompt)
             answer = await _ask_ai(chat_id, prompt)
+            _save(chat_id, "user", prompt)
             _save(chat_id, "assistant", answer)
             await message.reply_text(answer, quote=True, disable_web_page_preview=True)
         except Exception as exc:

@@ -125,10 +125,13 @@ async def _ask_ai(chat_id, prompt):
     return answer.strip()[:4000]
 
 
-def _is_group_reply(message):
-    # When group mode is enabled, reply to every eligible member message.
-    # No "Navya" keyword, @mention, or reply-to-bot is required.
-    return GROUPS_ENABLED
+def _is_group_reply(message, text):
+    # In groups, only a standalone text message that directly says "Navya"
+    # should trigger a reply. Replies/quotes and stickers are not triggers.
+    if not GROUPS_ENABLED or message.reply_to_message is not None:
+        return False
+    return bool(re.search(r"(?<!\w)navya(?!\w)", text, flags=re.IGNORECASE))
+
 
 @app.on_message((filters.text | filters.sticker) & ~filters.bot & ~filters.service, group=90)
 async def ai_auto_reply(_, message: types.Message):
@@ -153,7 +156,7 @@ async def ai_auto_reply(_, message: types.Message):
         return
 
     is_private = message.chat.type == ChatType.PRIVATE
-    if not is_private and not _is_group_reply(message):
+    if not is_private and (message.sticker or not _is_group_reply(message, text)):
         return
 
     if message.sticker:

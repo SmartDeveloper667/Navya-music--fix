@@ -703,7 +703,7 @@ class YouTube:
                 if not data:
                     return None
                 duration_sec = int(data.get("duration") or 0)
-                duration = utils.to_seconds(duration_sec) if duration_sec else "LIVE"
+                duration = utils.format_duration(duration_sec) if duration_sec else "LIVE"
                 thumbnail = data.get("thumbnail") or ""
                 track = Track(
                     id=video_id,

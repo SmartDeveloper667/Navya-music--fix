@@ -186,6 +186,28 @@ async def ai_autoreply_clear(_, message: types.Message):
     await message.reply_text("🧹 AI conversation memory cleared for this chat.")
 
 
+@app.on_message(filters.command("aitest") & filters.user(config.OWNER_ID), group=91)
+async def ai_autoreply_test(_, message: types.Message):
+    """Owner-only direct provider test with a readable diagnostic."""
+    if not API_KEY:
+        await message.reply_text("❌ OPENROUTER_API_KEY is missing in Railway Variables.")
+        return
+    try:
+        answer = await _ask_ai(message.chat.id, "Reply with exactly: AI TEST OK")
+        await message.reply_text(
+            "✅ OpenRouter API connection works.\n\n"
+            f"Model: {MODEL}\n"
+            f"AI response: {answer[:1000]}"
+        )
+    except Exception as exc:
+        log.exception("AI provider test failed")
+        await message.reply_text(
+            "❌ AI provider test failed.\n"
+            f"Reason: {str(exc)[:700]}\n\n"
+            "Check OPENROUTER_API_KEY, model access, and provider credits."
+        )
+
+
 if not API_KEY:
     log.warning(
         "AI auto-reply plugin loaded but is inactive: set OPENROUTER_API_KEY in Railway Variables."

@@ -141,9 +141,15 @@ async def ai_auto_reply(_, message: types.Message):
     if message.chat.type not in (ChatType.PRIVATE, ChatType.GROUP, ChatType.SUPERGROUP):
         return
 
-    # Never intercept commands or the music bot's command flow.
+    # Never intercept commands or messages that tag another Telegram user.
     text = (message.text or message.caption or "").strip()
     if text.startswith("/"):
+        return
+
+    entities = message.entities or message.caption_entities or []
+    if any(getattr(entity, "type", None) in ("mention", "text_mention") for entity in entities):
+        return
+    if re.search(r"(?<![A-Za-z0-9_])@[A-Za-z0-9_]{3,}", text):
         return
 
     is_private = message.chat.type == ChatType.PRIVATE

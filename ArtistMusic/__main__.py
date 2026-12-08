@@ -71,6 +71,7 @@ BOT_COMMANDS = [
     BotCommand("aion", "Enable AI auto replies (owner)"),
     BotCommand("aioff", "Disable AI auto replies (owner)"),
     BotCommand("aiclear", "Clear AI memory in this chat (owner)"),
+    BotCommand("aitest", "Test AI provider connection (owner)"),
 ]
 
 

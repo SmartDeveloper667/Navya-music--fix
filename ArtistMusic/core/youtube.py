@@ -22,7 +22,7 @@ import yt_dlp
 import random
 import uuid
 import asyncio
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse, parse_qs
 import aiohttp
 from dataclasses import replace
 from pathlib import Path
@@ -673,7 +673,52 @@ class YouTube:
         return None
 
     async def search(self, query: str, m_id: int) -> Track | None:
-        """Search for a song on YouTube."""
+        """Resolve direct YouTube URLs without running a text search; search names normally."""
+        query = query.strip()
+        if self.valid(query):
+            started = time.monotonic()
+            try:
+                parsed = urlparse(query if "://" in query else "https://" + query)
+                host = (parsed.hostname or "").lower()
+                if host.endswith("youtu.be"):
+                    video_id = parsed.path.strip("/").split("/")[0]
+                else:
+                    video_id = parse_qs(parsed.query).get("v", [None])[0]
+                    if not video_id:
+                        parts = [part for part in parsed.path.split("/") if part]
+                        if len(parts) >= 2 and parts[0] in {"shorts", "live", "embed"}:
+                            video_id = parts[1]
+                if not video_id or not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
+                    return None
+                canonical_url = f"{self.base}{video_id}"
+                def _extract_metadata():
+                    opts = {
+                        "quiet": True, "no_warnings": True, "noplaylist": True,
+                        "skip_download": True, "socket_timeout": 8, "retries": 1,
+                        "extractor_retries": 1,
+                    }
+                    with yt_dlp.YoutubeDL(opts) as ydl:
+                        return ydl.extract_info(canonical_url, download=False)
+                data = await asyncio.to_thread(_extract_metadata)
+                if not data:
+                    return None
+                duration_sec = int(data.get("duration") or 0)
+                duration = utils.format_duration(duration_sec) if duration_sec else "LIVE"
+                thumbnail = data.get("thumbnail") or ""
+                track = Track(
+                    id=video_id,
+                    channel_name=data.get("uploader") or data.get("channel") or "YouTube",
+                    duration=duration, duration_sec=duration_sec, message_id=m_id,
+                    title=(data.get("title") or video_id)[:25],
+                    thumbnail=thumbnail.split("?")[0] if thumbnail else None,
+                    url=canonical_url, view_count=str(data.get("view_count") or ""),
+                    is_live=bool(data.get("is_live") or data.get("live_status") == "is_live"),
+                )
+                logger.info(f"⚡ [DIRECT URL] Metadata resolved in {time.monotonic() - started:.2f}s")
+                return track
+            except Exception as e:
+                logger.warning(f"⚠️ Direct YouTube URL resolution failed: {type(e).__name__}: {e}")
+                return None
         cache_key = query
         current_time = asyncio.get_running_loop().time()
 
@@ -690,8 +735,10 @@ class YouTube:
                 return fresh
 
         try:
+            search_started = time.monotonic()
             _search = VideosSearch(query, limit=1)
             results = await _search.next()
+            logger.info(f"⏱️ [YOUTUBE SEARCH] Completed in {time.monotonic() - search_started:.2f}s")
         except Exception as e:
             logger.warning(f"⚠️ YouTube search failed for '{query}': {e}")
             return None

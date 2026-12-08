@@ -126,20 +126,9 @@ async def _ask_ai(chat_id, prompt):
 
 
 def _is_group_reply(message):
-    if not GROUPS_ENABLED:
-        return False
-    if message.reply_to_message and message.reply_to_message.from_user:
-        if message.reply_to_message.from_user.id == app.id:
-            return True
-    text = message.text or message.caption or ""
-    username = (app.username or "").lower()
-    # Reply when a member writes Navya (case-insensitive), tags the bot,
-    # or replies directly to one of the bot's messages.
-    return bool(
-        re.search(r"\\bnavya\\b", text, flags=re.IGNORECASE)
-        or (username and f"@{username}" in text.lower())
-    )
-
+    # When group mode is enabled, reply to every eligible member message.
+    # No "Navya" keyword, @mention, or reply-to-bot is required.
+    return GROUPS_ENABLED
 
 @app.on_message((filters.text | filters.sticker) & ~filters.bot & ~filters.service, group=90)
 async def ai_auto_reply(_, message: types.Message):
@@ -238,5 +227,5 @@ else:
     log.info(
         "AI auto-reply plugin loaded (model=%s, groups=%s).",
         MODEL,
-        "enabled" if GROUPS_ENABLED else "mention/reply-only disabled",
+        "enabled" if GROUPS_ENABLED else "disabled",
     )

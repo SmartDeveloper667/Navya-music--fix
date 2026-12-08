@@ -25,7 +25,7 @@ API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
 DB_PATH = Path(os.getenv("AI_AUTOREPLY_DB", "ai_autoreply.sqlite3"))
 MAX_HISTORY = max(2, min(int(os.getenv("AI_AUTOREPLY_HISTORY", "10")), 20))
 MAX_TOKENS = max(128, min(int(os.getenv("AI_AUTOREPLY_MAX_TOKENS", "500")), 1200))
-GROUPS_ENABLED = os.getenv("AI_AUTOREPLY_GROUPS", "false").lower() in ("1", "true", "yes", "on")
+GROUPS_ENABLED = os.getenv("AI_AUTOREPLY_GROUPS", "true").lower() in ("1", "true", "yes", "on")
 ENABLED = os.getenv("AI_AUTOREPLY_ENABLED", "true").lower() in ("1", "true", "yes", "on")
 
 _locks = {}
@@ -125,12 +125,33 @@ async def _ask_ai(chat_id, prompt):
     return answer.strip()[:4000]
 
 
-def _is_group_reply(message, text):
-    # In groups, only a standalone text message that directly says "Navya"
-    # should trigger a reply. Replies/quotes and stickers are not triggers.
-    if not GROUPS_ENABLED or message.reply_to_message is not None:
-        return False
-    return bool(re.search(r"(?<!\w)navya(?!\w)", text, flags=re.IGNORECASE))
+async def _mentions_other_user(message, text):
+    """Allow a mention of Navya's own account, but ignore tags of other users."""
+    me = await app.get_me()
+    own_username = (me.username or "").lower()
+
+    entities = message.entities or message.caption_entities or []
+    for entity in entities:
+        entity_type = str(getattr(entity, "type", "")).lower()
+        if "mention" not in entity_type:
+            continue
+        if "text_mention" in entity_type:
+            mentioned_user = getattr(entity, "user", None)
+            if mentioned_user and mentioned_user.id == me.id:
+                continue
+            return True
+        offset = getattr(entity, "offset", 0)
+        length = getattr(entity, "length", 0)
+        mention_text = text[offset:offset + length].lstrip("@").lower()
+        if own_username and mention_text == own_username:
+            continue
+        return True
+
+    # Defensive fallback for @handles if entities were not supplied.
+    for username in re.findall(r"(?<![A-Za-z0-9_])@([A-Za-z0-9_]{3,})", text):
+        if not own_username or username.lower() != own_username:
+            return True
+    return False
 
 
 @app.on_message((filters.text | filters.sticker) & ~filters.bot & ~filters.service, group=90)
@@ -144,20 +165,20 @@ async def ai_auto_reply(_, message: types.Message):
     if message.chat.type not in (ChatType.PRIVATE, ChatType.GROUP, ChatType.SUPERGROUP):
         return
 
-    # Never intercept commands or messages that tag another Telegram user.
     text = (message.text or message.caption or "").strip()
     if text.startswith("/"):
         return
 
-    entities = message.entities or message.caption_entities or []
-    if any(getattr(entity, "type", None) in ("mention", "text_mention") for entity in entities):
-        return
-    if re.search(r"(?<![A-Za-z0-9_])@[A-Za-z0-9_]{3,}", text):
-        return
-
     is_private = message.chat.type == ChatType.PRIVATE
-    if not is_private and (message.sticker or not _is_group_reply(message, text)):
-        return
+
+    # Group replies are for standalone messages only: ignore replies/quotes.
+    if not is_private:
+        if not GROUPS_ENABLED or message.reply_to_message is not None:
+            return
+        if message.sticker:
+            return
+        if not text or await _mentions_other_user(message, text):
+            return
 
     if message.sticker:
         emoji = message.sticker.emoji or "no emoji"

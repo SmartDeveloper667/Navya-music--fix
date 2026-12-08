@@ -114,6 +114,8 @@
 ✦ Auto Restart Support
 ✦ MongoDB Integration
 ✦ Multi-Language Support
+✦ AI Auto Reply + Conversation Memory
+✦ Sticker-aware AI Replies
 ```
 
 </td>
@@ -191,7 +193,7 @@
 | `ARTISTBOTS_KEY` | ⚙️ | API key — log in at [artistbotsapi.bond](https://artistbotsapi.bond) to get your key |
 | `SUPPORT_CHAT` | 🔵 | Support group link (optional) |
 | `SUPPORT_CHANNEL` | 🔵 | Updates channel link (optional) |
-| `MEDIA_URLS` | 🔵 | Comma/space separated image/gif/mp4 links; one is picked at random (no repeat until all shown) for START, PING, ADD, RADIO and DEFAULT_THUMB (optional) |
+| `MEDIA_URLS` | 🔵 | Comma/space separated image/gif/mp4 links; one is picked at random (no repeat until all shown) for START, PING, ADD, RADIO and DEFAULT_THUMB (optional) |\n| `OPENROUTER_API_KEY` | 🔵 | Enables AI auto-replies. Get a key from [OpenRouter](https://openrouter.ai/keys). Without it, music bot runs normally and AI replies stay inactive. |\n| `OPENROUTER_MODEL` | 🔵 | AI model ID (default: `deepseek/deepseek-v4-flash`). |\n| `AI_AUTOREPLY_ENABLED` | 🔵 | Enable AI replies on startup (default: `true`). |\n| `AI_AUTOREPLY_GROUPS` | 🔵 | Set `true` to reply in groups only when mentioned or replied to; default: `false`. |\n| `AI_AUTOREPLY_HISTORY` | 🔵 | Conversation history length, 2–20 (default: `10`). |
 | `STRING_SESSION2` | 🔵 | Second assistant session (optional) |
 | `STRING_SESSION3` | 🔵 | Third assistant session (optional) |
 
@@ -364,7 +366,7 @@ docker run -d --env-file .env --name artistmusic artistmusic
 
 <br>
 
-## 〔 ✦ 〕 Group Manager, Tag & Sticker Tools
+## 〔 ✦ 〕 AI Auto Reply\n\nSet `OPENROUTER_API_KEY` in Railway Variables to enable the optional AI plugin. It runs inside the existing Pyrogram client and does not replace or modify the music playback engine. Private incoming text and stickers receive AI replies with per-chat conversation memory. Group replies are off by default; set `AI_AUTOREPLY_GROUPS=true` to reply only when the bot is mentioned or a message is replied to.\n\nOwner commands: `/aion`, `/aioff`, and `/aiclear` (clears memory for the current chat). AI requests use OpenRouter and may incur provider charges.\n\n## 〔 ✦ 〕 Group Manager, Tag & Sticker Tools
 
 <table>
 <tr>

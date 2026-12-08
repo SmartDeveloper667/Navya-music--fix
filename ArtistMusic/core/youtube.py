@@ -677,6 +677,8 @@ class YouTube:
         query = query.strip()
         if self.valid(query):
             started = time.monotonic()
+            video_id = None
+            canonical_url = None
             try:
                 parsed = urlparse(query if "://" in query else "https://" + query)
                 host = (parsed.hostname or "").lower()
@@ -701,7 +703,7 @@ class YouTube:
                         return ydl.extract_info(canonical_url, download=False)
                 data = await asyncio.to_thread(_extract_metadata)
                 if not data:
-                    return None
+                    raise ValueError("yt-dlp returned no metadata")
                 duration_sec = int(data.get("duration") or 0)
                 duration = utils.format_duration(duration_sec) if duration_sec else "LIVE"
                 thumbnail = data.get("thumbnail") or ""
@@ -717,6 +719,9 @@ class YouTube:
                 logger.info(f"⚡ [DIRECT URL] Metadata resolved in {time.monotonic() - started:.2f}s")
                 return track
             except Exception as e:
+                if not video_id or not canonical_url:
+                    logger.warning(f"⚠️ Could not parse YouTube URL: {e}")
+                    return None
                 # Metadata extraction can fail for a valid YouTube URL even
                 # when the configured SMART-MUSIC-API can still stream it.
                 # Keep the video ID and let get_play_source() try the API.

@@ -7,6 +7,7 @@
 import asyncio
 import logging
 import os
+import re
 import sqlite3
 from pathlib import Path
 
@@ -132,7 +133,12 @@ def _is_group_reply(message):
             return True
     text = message.text or message.caption or ""
     username = (app.username or "").lower()
-    return bool(username and f"@{username}" in text.lower())
+    # Reply when a member writes Navya (case-insensitive), tags the bot,
+    # or replies directly to one of the bot's messages.
+    return bool(
+        re.search(r"\\bnavya\\b", text, flags=re.IGNORECASE)
+        or (username and f"@{username}" in text.lower())
+    )
 
 
 @app.on_message((filters.text | filters.sticker) & ~filters.bot & ~filters.service, group=90)

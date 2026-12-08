@@ -717,8 +717,24 @@ class YouTube:
                 logger.info(f"⚡ [DIRECT URL] Metadata resolved in {time.monotonic() - started:.2f}s")
                 return track
             except Exception as e:
-                logger.warning(f"⚠️ Direct YouTube URL resolution failed: {type(e).__name__}: {e}")
-                return None
+                # Metadata extraction can fail for a valid YouTube URL even
+                # when the configured SMART-MUSIC-API can still stream it.
+                # Keep the video ID and let get_play_source() try the API.
+                logger.warning(
+                    f"⚠️ Direct YouTube metadata lookup failed for {video_id}: "
+                    f"{type(e).__name__}: {e}; trying API playback fallback"
+                )
+                return Track(
+                    id=video_id,
+                    channel_name="YouTube",
+                    duration="Unknown",
+                    duration_sec=0,
+                    message_id=m_id,
+                    title=f"YouTube {video_id}",
+                    thumbnail=None,
+                    url=canonical_url,
+                    is_live=False,
+                )
         cache_key = query
         current_time = asyncio.get_running_loop().time()
 

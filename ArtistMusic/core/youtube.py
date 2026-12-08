@@ -235,23 +235,88 @@ class YouTube:
         else:
             logger.error("❌ No cookies saved! Check COOKIE_URL in .env.")
 
-    # ───────────── Play source (API /download -> full file -> play) ─────────────
+    # ───────────── Play source (direct API stream, download fallback) ─────────────
     async def get_play_source(self, track) -> Optional[str]:
         """
-        Returns the file path to play.
+        Return a playable source for the voice chat.
 
-        The song is always fully downloaded first (ArtistBots API `/download`,
-        then the cookies fallback) and only then handed to the voice chat:
-
-        1. already cached (disk / logger group)   -> local file path
-        2. API /download (full download)          -> local file path
-        3. cookies fallback (yt-dlp)              -> local file path
+        Audio playback prefers the API's temporary direct stream URL so the
+        voice chat can start without waiting for the complete MP3 download.
+        A background download warms the local/Telegram cache for later plays.
+        Video and live playback keep the existing download/extraction path.
         """
         video = getattr(track, "video", False)
         video_id = track.id
+
         if getattr(track, "is_live", False):
             return await self.download(video_id, is_live=True, video=video)
+
+        # Preserve the existing cache-first behaviour. A local/logger cache hit
+        # is usually faster than asking YouTube to extract a fresh stream URL.
+        cached_path = self._locate_download_file(video_id, video=video)
+        if cached_path:
+            logger.info(f"⚡ [CACHE HIT] Playing local media for {video_id}")
+            return cached_path
+
+        if not video:
+            cached_path = await self.try_logger_cache(video_id, video=False)
+            if cached_path:
+                return cached_path
+
+            stream_url = await self.stream_via_api(video_id)
+            if stream_url:
+                logger.info(f"⚡ [STREAM] Starting audio directly from API for {video_id}")
+                # Warm the existing disk/logger cache in the background. This
+                # must never delay the first playback start.
+                asyncio.create_task(self.download(video_id, video=False))
+                return stream_url
+
+        # Keep /vplay and all failure cases on the established download path.
         return await self.download(video_id, video=video)
+
+    async def stream_via_api(self, video_id: str) -> Optional[str]:
+        """Resolve a temporary direct audio URL from SMART-MUSIC-API /stream."""
+        if not self.enable_api or not self.api_url or not self.artistbots_key:
+            return None
+
+        params = {
+            "url": video_id,
+            "type": "audio",
+            "api_key": self.artistbots_key,
+        }
+        endpoint = f"{self.api_url.rstrip('/')}/stream"
+
+        try:
+            timeout = aiohttp.ClientTimeout(total=self.api_timeout)
+            async with aiohttp.ClientSession() as session:
+                async with session.get(endpoint, params=params, timeout=timeout) as response:
+                    if response.status != 200:
+                        body = (await response.text())[:300]
+                        logger.warning(
+                            f"⚠️ [STREAM API] HTTP {response.status} for {video_id}: {body}"
+                        )
+                        return None
+
+                    content_type = (response.headers.get("content-type") or "").lower()
+                    if "json" not in content_type:
+                        logger.warning(
+                            f"⚠️ [STREAM API] Unexpected content type for {video_id}: {content_type}"
+                        )
+                        return None
+
+                    payload = await response.json(content_type=None)
+                    stream_url = payload.get("url") if isinstance(payload, dict) else None
+                    if not isinstance(stream_url, str) or not stream_url.startswith(("https://", "http://")):
+                        logger.warning(f"⚠️ [STREAM API] Missing/invalid stream URL for {video_id}")
+                        return None
+
+                    return stream_url
+        except asyncio.TimeoutError:
+            logger.warning(f"⏰ [STREAM API] Timed out resolving {video_id}")
+        except Exception as e:
+            logger.warning(f"⚠️ [STREAM API] Could not resolve {video_id}: {e}")
+
+        return None
 
     async def download_via_api(self, link: str, video: bool = False) -> Optional[str]:
         """

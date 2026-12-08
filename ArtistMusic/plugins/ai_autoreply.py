@@ -19,7 +19,7 @@ from ArtistMusic import app, config
 log = logging.getLogger("ArtistMusic.ai_autoreply")
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-MODEL = os.getenv("OPENROUTER_MODEL", "deepseek/deepseek-v4-flash")
+MODEL = os.getenv("OPENROUTER_MODEL", "openrouter/auto")
 API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
 DB_PATH = Path(os.getenv("AI_AUTOREPLY_DB", "ai_autoreply.sqlite3"))
 MAX_HISTORY = max(2, min(int(os.getenv("AI_AUTOREPLY_HISTORY", "10")), 20))
@@ -98,10 +98,16 @@ async def _ask_ai(chat_id, prompt):
     async with aiohttp.ClientSession(timeout=timeout) as session:
         async with session.post(OPENROUTER_URL, headers=headers, json=payload) as response:
             data = await response.json(content_type=None)
+            if not isinstance(data, dict):
+                raise RuntimeError("AI provider returned an invalid response")
             if response.status != 200:
-                detail = data.get("error", {}).get("message", "AI provider error")
-                raise RuntimeError(f"OpenRouter HTTP {response.status}: {detail[:180]}")
-    answer = data.get("choices", [{}])[0].get("message", {}).get("content", "")
+                error_data = data.get("error") or {}
+                detail = error_data.get("message", "AI provider error") if isinstance(error_data, dict) else str(error_data)
+                raise RuntimeError(f"OpenRouter HTTP {response.status}: {str(detail)[:180]}")
+    choices = data.get("choices") or []
+    first = choices[0] if choices and isinstance(choices[0], dict) else {}
+    message_data = first.get("message") or {}
+    answer = message_data.get("content", "") if isinstance(message_data, dict) else ""
     if not isinstance(answer, str) or not answer.strip():
         raise RuntimeError("AI provider returned an empty response")
     return answer.strip()[:4000]

@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 # ── Music search -> download animation ────────────────────────────────────
 # Frame 1 (instantly)  : 🔍🎶 sєᴧʀᴄʜɪηɢ ғσʀ: <query> ... ⚡✨
 # Frame 2 (after ~1 s) : 📥 ᴅσᴡηʟσᴧᴅɪηɢ sσηɢ "<song title> ..."
-_FRAME_MIN_SECONDS = 1.0  # how long the "searching" frame stays visible at least
+_FRAME_MIN_SECONDS = 0.0  # how long the "searching" frame stays visible at least
 
 
 def _short(text: str, limit: int = 40) -> str:

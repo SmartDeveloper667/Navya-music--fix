@@ -259,17 +259,18 @@ class YouTube:
             return cached_path
 
         if not video:
-            cached_path = await self.try_logger_cache(video_id, video=False)
-            if cached_path:
-                return cached_path
-
+            # Resolve a direct stream before Telegram logger-cache downloads.
+            # Downloading a cached Telegram file can take several seconds and
+            # blocks the first audio frame; a direct URL starts playback sooner.
             stream_url = await self.stream_via_api(video_id)
             if stream_url:
                 logger.info(f"⚡ [STREAM] Starting audio directly from API for {video_id}")
-                # Warm the existing disk/logger cache in the background. This
-                # must never delay the first playback start.
-                asyncio.create_task(self.download(video_id, video=False))
                 return stream_url
+
+            # Only use the logger cache when direct streaming is unavailable.
+            cached_path = await self.try_logger_cache(video_id, video=False)
+            if cached_path:
+                return cached_path
 
         # Keep /vplay and all failure cases on the established download path.
         return await self.download(video_id, video=video)

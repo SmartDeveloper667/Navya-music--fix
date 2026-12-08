@@ -162,7 +162,12 @@ async def ai_auto_reply(_, message: types.Message):
             answer = await _ask_ai(chat_id, prompt)
             _save(chat_id, "user", prompt)
             _save(chat_id, "assistant", answer)
-            await message.reply_text(answer, quote=True, disable_web_page_preview=True)
+            await app.send_message(
+                chat_id=message.chat.id,
+                text=answer,
+                reply_to_message_id=message.id,
+                disable_web_page_preview=True,
+            )
         except Exception as exc:
             log.warning("AI auto-reply failed in chat %s: %s", chat_id, exc)
             # Do not send provider/API errors to group members.

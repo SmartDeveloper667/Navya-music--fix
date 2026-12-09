@@ -233,6 +233,14 @@ async def ai_auto_reply(_, message: types.Message):
     if not is_private and not GROUPS_ENABLED:
         return
 
+    # In groups, do not react to stickers sent as replies to other members.
+    # A reply to Navya's own message is still allowed.
+    if not is_private and message.reply_to_message is not None:
+        me = await app.get_me()
+        replied_user = message.reply_to_message.from_user
+        if not replied_user or replied_user.id != me.id:
+            return
+
     # Sticker mode: choose a DIFFERENT random sticker from the sender's
     # sticker pack, never echo the exact sticker they just sent.
     if message.sticker:

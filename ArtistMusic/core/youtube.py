@@ -319,7 +319,7 @@ class YouTube:
 
         return None
 
-    async def download_via_api(self, link: str, video: bool = False) -> Optional[str]:
+    async def download_via_api(self, link: str, video: bool = False, _retry: int = 0) -> Optional[str]:
         """
         Download audio/video using ArtistBots API (Primary Method).
         
@@ -383,7 +383,7 @@ class YouTube:
             # Add API key if available
             if self.artistbots_key:
                 params["api_key"] = self.artistbots_key
-                logger.debug(f"Using API key: {self.artistbots_key[:8]}...")
+                # Never log API keys, even partially.
             else:
                 logger.warning("No ArtistBots API key configured!")
                 return None
@@ -403,8 +403,18 @@ class YouTube:
                         try:
                             error_text = await response.text()
                             logger.error(f"API returned status {response.status}: {error_text[:200]}")
-                        except:
+                        except Exception:
                             logger.error(f"API returned status {response.status}")
+
+                        # Railway/upstream 502s can be transient. Retry only server-side
+                        # gateway errors, with a short bounded backoff; never loop forever.
+                        if response.status in (502, 503, 504) and _retry < 2:
+                            delay = 2 ** (_retry + 1)
+                            logger.warning(
+                                f"🔁 API gateway error for {video_id}; retry {_retry + 1}/2 in {delay}s"
+                            )
+                            await asyncio.sleep(delay)
+                            return await self.download_via_api(link, video=video, _retry=_retry + 1)
                         return None
                     
                     # Handle direct binary download

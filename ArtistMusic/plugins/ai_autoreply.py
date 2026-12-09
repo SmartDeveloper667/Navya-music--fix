@@ -30,6 +30,7 @@ GROUPS_ENABLED = os.getenv("AI_AUTOREPLY_GROUPS", "true").lower() in ("1", "true
 ENABLED = os.getenv("AI_AUTOREPLY_ENABLED", "true").lower() in ("1", "true", "yes", "on")
 
 _locks = {}
+_recent_sticker_replies = {}
 
 
 def _db():
@@ -232,18 +233,36 @@ async def ai_auto_reply(_, message: types.Message):
     if not is_private and not GROUPS_ENABLED:
         return
 
-    # Sticker mode: when a member sends any sticker, Navya replies to that
-    # exact message with the same sticker. This works without tagging Navya
-    # and does not depend on the AI provider/API key.
+    # Sticker mode: choose a DIFFERENT random sticker from the sender's
+    # sticker pack, never echo the exact sticker they just sent.
     if message.sticker:
+        pack_name = message.sticker.set_name
+        if not pack_name:
+            log.info("Cannot choose a different sticker: incoming sticker has no set name (chat %s)", message.chat.id)
+            return
         try:
+            sticker_set = await app.get_sticker_set(pack_name)
+            choices = [
+                item.file_id for item in (sticker_set.stickers or [])
+                if item.file_unique_id != message.sticker.file_unique_id
+            ]
+            if not choices:
+                log.info("No alternative stickers found in pack %s", pack_name)
+                return
+
+            # Avoid sending the same reply sticker repeatedly in one chat
+            recent = _recent_sticker_replies.setdefault(message.chat.id, [])
+            fresh = [file_id for file_id in choices if file_id not in recent]
+            selected = random.choice(fresh or choices)
             await app.send_sticker(
                 chat_id=message.chat.id,
-                sticker=message.sticker.file_id,
+                sticker=selected,
                 reply_to_message_id=message.id,
             )
+            recent.append(selected)
+            del recent[:-12]
         except Exception as exc:
-            log.warning("Sticker auto-reply failed in chat %s: %s", message.chat.id, exc)
+            log.warning("Random sticker reply failed in chat %s: %s", message.chat.id, exc)
         return
 
     text = (message.text or message.caption or "").strip()

@@ -147,7 +147,6 @@ async def _mentions_other_user(message, text):
             continue
         return True
 
-    # Defensive fallback for @handles if entities were not supplied.
     for username in re.findall(r"(?<![A-Za-z0-9_])@([A-Za-z0-9_]{3,})", text):
         if not own_username or username.lower() != own_username:
             return True
@@ -158,26 +157,37 @@ async def _mentions_other_user(message, text):
 async def ai_auto_reply(_, message: types.Message):
     global ENABLED
 
-    if not ENABLED or not API_KEY or not message.from_user:
-        return
-    if message.from_user.is_bot:
+    if not ENABLED or not message.from_user or message.from_user.is_bot:
         return
     if message.chat.type not in (ChatType.PRIVATE, ChatType.GROUP, ChatType.SUPERGROUP):
+        return
+
+    is_private = message.chat.type == ChatType.PRIVATE
+
+    if not is_private and not GROUPS_ENABLED:
+        return
+
+    # Sticker mode: when a member sends any sticker, Navya replies to that
+    # exact message with the same sticker. This works without tagging Navya
+    # and does not depend on the AI provider/API key.
+    if message.sticker:
+        try:
+            await app.send_sticker(
+                chat_id=message.chat.id,
+                sticker=message.sticker.file_id,
+                reply_to_message_id=message.id,
+            )
+        except Exception as exc:
+            log.warning("Sticker auto-reply failed in chat %s: %s", message.chat.id, exc)
         return
 
     text = (message.text or message.caption or "").strip()
     if text.startswith("/"):
         return
 
-    is_private = message.chat.type == ChatType.PRIVATE
-
-    # In groups, answer standalone messages and follow-ups to Navya's
+    # In groups, answer standalone text messages and follow-ups to Navya's
     # own messages. Ignore replies to other members' messages.
     if not is_private:
-        if not GROUPS_ENABLED:
-            return
-        if message.sticker:
-            return
         if message.reply_to_message is not None:
             me = await app.get_me()
             replied_user = message.reply_to_message.from_user
@@ -186,12 +196,7 @@ async def ai_auto_reply(_, message: types.Message):
         if not text or await _mentions_other_user(message, text):
             return
 
-    if message.sticker:
-        emoji = message.sticker.emoji or "no emoji"
-        prompt = f"The user sent a Telegram sticker (emoji: {emoji}). Reply naturally to the sticker."
-    else:
-        prompt = text
-    if not prompt:
+    if not text:
         return
 
     chat_id = message.chat.id
@@ -201,8 +206,8 @@ async def ai_auto_reply(_, message: types.Message):
 
     async with lock:
         try:
-            answer = await _ask_ai(chat_id, prompt)
-            _save(chat_id, "user", prompt)
+            answer = await _ask_ai(chat_id, text)
+            _save(chat_id, "user", text)
             _save(chat_id, "assistant", answer)
             await app.send_message(
                 chat_id=message.chat.id,
@@ -212,7 +217,6 @@ async def ai_auto_reply(_, message: types.Message):
             )
         except Exception as exc:
             log.warning("AI auto-reply failed in chat %s: %s", chat_id, exc)
-            # Do not send provider/API errors to group members.
 
 
 @app.on_message(filters.command(["aion", "aioff"]) & filters.user(config.OWNER_ID), group=91)

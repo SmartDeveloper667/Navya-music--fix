@@ -10,6 +10,8 @@ import os
 import random
 import re
 import sqlite3
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 import aiohttp
@@ -92,7 +94,7 @@ async def _ask_ai(chat_id, prompt):
             ),
         }
     ]
-    messages.extend(_history(chat_id))
+    # Supply a fresh India clock reading on every reply so Navya can answer time questions accurately.\n    now_ist = datetime.now(ZoneInfo("Asia/Kolkata"))\n    messages.append({\n        "role": "system",\n        "content": (\n            "Live clock (Asia/Kolkata / IST): " + now_ist.strftime("%A, %d %B %Y, %I:%M:%S %p") + ". "\n            "When asked the current time or date, answer using this live value; never claim you cannot access a clock."\n        ),\n    })\n    messages.extend(_history(chat_id))
     messages.append({"role": "user", "content": prompt[:3000]})
 
     timeout = aiohttp.ClientTimeout(total=45, connect=10)

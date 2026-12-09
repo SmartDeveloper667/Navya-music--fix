@@ -142,9 +142,51 @@ PREMIUM_EMOJIS = [
 ]
 
 
+async def _verified_premium_emojis():
+    """Return only custom emoji IDs Telegram confirms and whose alt matches."""
+    global _verified_premium_emoji_cache
+    if _verified_premium_emoji_cache is not None:
+        return _verified_premium_emoji_cache
+
+    verified = []
+    url = f"https://api.telegram.org/bot{config.BOT_TOKEN}/getCustomEmojiStickers"
+    timeout = aiohttp.ClientTimeout(total=20, connect=5)
+    async with aiohttp.ClientSession(timeout=timeout) as session:
+        for fallback, custom_emoji_id in PREMIUM_EMOJIS:
+            try:
+                async with session.post(
+                    url, json={"custom_emoji_ids": [custom_emoji_id]}
+                ) as response:
+                    result = await response.json(content_type=None)
+                if response.status == 200 and isinstance(result, dict) and result.get("ok"):
+                    stickers = result.get("result") or []
+                    if stickers and stickers[0].get("emoji") == fallback:
+                        verified.append((fallback, custom_emoji_id))
+                    else:
+                        log.warning("Custom emoji ID did not match its fallback emoji; skipping it.")
+                else:
+                    description = result.get("description", "Telegram rejected custom emoji lookup") if isinstance(result, dict) else "Invalid Telegram response"
+                    log.warning("Custom emoji lookup failed: %s", str(description)[:160])
+            except Exception as exc:
+                log.warning("Custom emoji lookup unavailable: %s", str(exc)[:160])
+
+    _verified_premium_emoji_cache = verified
+    return verified
+
+
+_verified_premium_emoji_cache = None
+
+
 async def _send_reply_with_premium_emoji(message, answer):
-    """Send an AI reply with one animated custom emoji, falling back safely."""
-    fallback, custom_emoji_id = random.choice(PREMIUM_EMOJIS)
+    """Send an AI reply with a Telegram-verified animated custom emoji."""
+    available = await _verified_premium_emojis()
+    if not available:
+        log.warning("No verified custom emoji IDs are available; sending normal emoji fallback.")
+        fallback = "💖"
+        custom_emoji_id = None
+    else:
+        fallback, custom_emoji_id = random.choice(available)
+
     text = f"{answer.rstrip()} {fallback}"
     offset = len((answer.rstrip() + " ").encode("utf-16-le")) // 2
     length = len(fallback.encode("utf-16-le")) // 2
@@ -152,12 +194,12 @@ async def _send_reply_with_premium_emoji(message, answer):
     payload = {
         "chat_id": message.chat.id,
         "text": text,
-        "entities": [{
+        "entities": ([{
             "type": "custom_emoji",
             "offset": offset,
             "length": length,
             "custom_emoji_id": custom_emoji_id,
-        }],
+        }] if custom_emoji_id else []),
         "reply_parameters": {
             "message_id": message.id,
             "allow_sending_without_reply": True,

@@ -412,7 +412,7 @@ async def _send_welcome(client, update: ChatMemberUpdated, user) -> None:
 
         caption = CAPTION_TXT.format(
             chat_title=html.escape(str(update.chat.title)),
-            mention=user.mention,
+            mention=f'<a href="tg://user?id={user.id}">{html.escape(name)}</a>',
             uid=user.id,
             uname=html.escape(user.username or "No Username"),
             count=members,

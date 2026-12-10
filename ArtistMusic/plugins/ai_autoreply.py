@@ -33,6 +33,9 @@ ENABLED = os.getenv("AI_AUTOREPLY_ENABLED", "true").lower() in ("1", "true", "ye
 
 _locks = {}
 _recent_sticker_replies = {}
+# Stop repeated paid-provider requests after an insufficient-credit response.
+# The owner can run /aitest after adding credits to recheck the provider.
+_credits_exhausted = False
 
 
 def _db():

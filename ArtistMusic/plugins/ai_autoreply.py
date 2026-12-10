@@ -283,6 +283,8 @@ async def _mentions_other_user(message, text):
 async def ai_auto_reply(_, message: types.Message):
     global ENABLED
 
+    if _credits_exhausted:
+        return
     if not ENABLED or not message.from_user or message.from_user.is_bot:
         return
     if message.chat.type not in (ChatType.PRIVATE, ChatType.GROUP, ChatType.SUPERGROUP):

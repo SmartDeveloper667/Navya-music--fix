@@ -399,6 +399,7 @@ async def ai_autoreply_test(_, message: types.Message):
         return
     try:
         answer = await _ask_ai(message.chat.id, "Reply with exactly: AI TEST OK")
+        _credits_exhausted = False
         await message.reply_text(
             "✅ OpenRouter API connection works.\n\n"
             f"Model: {MODEL}\n"

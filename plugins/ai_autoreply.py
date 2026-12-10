@@ -417,7 +417,7 @@ async def ai_autoreply_test(_, message: types.Message):
         _credits_exhausted = False
         _auth_failed = False
         await message.reply_text(
-            "✅ OpenRouter API connection works.\n\n"
+            "✅ SMART-MUSIC-API chat connection works.\n\n"
             f"Model: {MODEL}\n"
             f"AI response: {answer[:1000]}"
         )
@@ -437,6 +437,7 @@ if not API_KEY:
 else:
     log.info(
         "AI auto-reply plugin loaded (chat_api=%s, model=%s, groups=%s).",
+        CHAT_API_URL,
         MODEL,
         "enabled" if GROUPS_ENABLED else "disabled",
     )

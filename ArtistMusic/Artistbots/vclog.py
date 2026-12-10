@@ -24,7 +24,7 @@ import asyncio
 import time
 
 from pyrogram import filters
-from pyrogram.errors import FloodWait
+from pyrogram.errors import ChannelInvalid, FloodWait
 from pyrogram.types import Message
 from pytgcalls.types import GroupCallParticipant
 

@@ -141,6 +141,11 @@ async def _send(chat_id: int, text: str) -> None:
             return
         except FloodWait as e:
             await asyncio.sleep(int(e.value) + 1)
+        except ChannelInvalid:
+            # A stale/deleted channel ID must not generate a warning on every VC event.
+            await set_enabled(chat_id, False)
+            logger.warning(f"vclog disabled for {chat_id}: Telegram reports CHANNEL_INVALID")
+            return
         except Exception as e:
             logger.warning(f"vclog send failed in {chat_id}: {e}")
             return

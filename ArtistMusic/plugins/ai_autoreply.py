@@ -281,7 +281,7 @@ async def _mentions_other_user(message, text):
 
 @app.on_message((filters.text | filters.sticker) & ~filters.bot & ~filters.service, group=90)
 async def ai_auto_reply(_, message: types.Message):
-    global ENABLED
+    global ENABLED, _credits_exhausted
 
     if _credits_exhausted:
         return

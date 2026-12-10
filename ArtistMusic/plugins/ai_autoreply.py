@@ -393,6 +393,7 @@ async def ai_autoreply_clear(_, message: types.Message):
 @app.on_message(filters.command("aitest") & filters.user(config.OWNER_ID), group=91)
 async def ai_autoreply_test(_, message: types.Message):
     """Owner-only direct provider test with a readable diagnostic."""
+    global _credits_exhausted
     if not API_KEY:
         await message.reply_text("❌ OPENROUTER_API_KEY is missing in Railway Variables.")
         return

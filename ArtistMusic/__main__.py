@@ -22,6 +22,7 @@ import threading
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
 from pyrogram import idle
+from pyrogram.errors import FloodWait
 from pyrogram.types import BotCommand
 
 # Raise the file descriptor limit on Linux to avoid "[Errno 24] Too many open files"
@@ -116,8 +117,20 @@ async def main():
         # Step 3: Connect to MongoDB database
         await db.connect()
         
-        # Step 4: Start the main bot client
-        await app.boot()
+        # Step 4: Start the main bot client.
+        # Telegram may temporarily rate-limit bot authorization. Respect the
+        # server-provided wait instead of crashing/restarting and retrying early.
+        while True:
+            try:
+                await app.boot()
+                break
+            except FloodWait as e:
+                wait_seconds = max(1, int(getattr(e, "value", 1))) + 5
+                logger.warning(
+                    "Telegram login rate-limited; waiting %s seconds before one retry.",
+                    wait_seconds,
+                )
+                await asyncio.sleep(wait_seconds)
         
         # Step 5: Start assistant/userbot clients (for joining voice chats)
         await userbot.boot()

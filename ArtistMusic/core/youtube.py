@@ -74,8 +74,7 @@ class YouTube:
         if self.enable_api:
             logger.info(f"🔗 API URL: {self.api_url}")
             if self.artistbots_key:
-                masked_key = self.artistbots_key[:8] + "..." if len(self.artistbots_key) > 8 else "***"
-                logger.info(f"🔑 API Key: {masked_key}")
+                logger.info("🔑 API Key: configured (value hidden)")
             else:
                 logger.warning("⚠️ No API Key configured!")
         logger.info(f"🍪 Cookies Fallback: {'ENABLED' if self.enable_cookies_fallback else 'DISABLED'}")

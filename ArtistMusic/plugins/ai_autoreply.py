@@ -24,7 +24,10 @@ log = logging.getLogger("ArtistMusic.ai_autoreply")
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 MODEL = os.getenv("OPENROUTER_MODEL", "openrouter/auto")
-API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()\n# Accept either a raw OpenRouter key or a value copied with the Bearer prefix.\nif API_KEY.lower().startswith("bearer "):\n    API_KEY = API_KEY[7:].strip()
+API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
+# Accept either a raw OpenRouter key or a value copied with the Bearer prefix.
+if API_KEY.lower().startswith("bearer "):
+    API_KEY = API_KEY[7:].strip()
 DB_PATH = Path(os.getenv("AI_AUTOREPLY_DB", "ai_autoreply.sqlite3"))
 MAX_HISTORY = max(2, min(int(os.getenv("AI_AUTOREPLY_HISTORY", "10")), 20))
 MAX_TOKENS = max(128, min(int(os.getenv("AI_AUTOREPLY_MAX_TOKENS", "500")), 1200))
@@ -35,7 +38,8 @@ _locks = {}
 _recent_sticker_replies = {}
 # Stop repeated paid-provider requests after an insufficient-credit response.
 # The owner can run /aitest after adding credits to recheck the provider.
-_credits_exhausted = False\n_auth_failed = False
+_credits_exhausted = False
+_auth_failed = False
 
 
 def _db():

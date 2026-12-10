@@ -365,7 +365,11 @@ async def ai_auto_reply(_, message: types.Message):
             _save(chat_id, "assistant", answer)
             await _send_reply_with_premium_emoji(message, answer)
         except Exception as exc:
-            log.warning("AI auto-reply failed in chat %s: %s", chat_id, exc)
+            if "OpenRouter HTTP 402" in str(exc):
+                _credits_exhausted = True
+                log.warning("AI auto-reply paused: OpenRouter credits are insufficient. Add credits, then run /aitest.")
+            else:
+                log.warning("AI auto-reply failed in chat %s: %s", chat_id, exc)
 
 
 @app.on_message(filters.command(["aion", "aioff"]) & filters.user(config.OWNER_ID), group=91)

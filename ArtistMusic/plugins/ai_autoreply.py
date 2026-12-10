@@ -281,9 +281,9 @@ async def _mentions_other_user(message, text):
 
 @app.on_message((filters.text | filters.sticker) & ~filters.bot & ~filters.service, group=90)
 async def ai_auto_reply(_, message: types.Message):
-    global ENABLED, _credits_exhausted
+    global ENABLED, _credits_exhausted, _auth_failed
 
-    if _credits_exhausted:
+    if _credits_exhausted or _auth_failed:
         return
     if not ENABLED or not message.from_user or message.from_user.is_bot:
         return
@@ -368,6 +368,9 @@ async def ai_auto_reply(_, message: types.Message):
             if "OpenRouter HTTP 402" in str(exc):
                 _credits_exhausted = True
                 log.warning("AI auto-reply paused: OpenRouter credits are insufficient. Add credits, then run /aitest.")
+            elif "OpenRouter HTTP 401" in str(exc):
+                _auth_failed = True
+                log.warning("AI auto-reply paused: OpenRouter rejected authentication. Check Railway OPENROUTER_API_KEY (raw key, no quotes); then run /aitest.")
             else:
                 log.warning("AI auto-reply failed in chat %s: %s", chat_id, exc)
 
@@ -393,13 +396,14 @@ async def ai_autoreply_clear(_, message: types.Message):
 @app.on_message(filters.command("aitest") & filters.user(config.OWNER_ID), group=91)
 async def ai_autoreply_test(_, message: types.Message):
     """Owner-only direct provider test with a readable diagnostic."""
-    global _credits_exhausted
+    global _credits_exhausted, _auth_failed
     if not API_KEY:
         await message.reply_text("❌ OPENROUTER_API_KEY is missing in Railway Variables.")
         return
     try:
         answer = await _ask_ai(message.chat.id, "Reply with exactly: AI TEST OK")
         _credits_exhausted = False
+        _auth_failed = False
         await message.reply_text(
             "✅ OpenRouter API connection works.\n\n"
             f"Model: {MODEL}\n"

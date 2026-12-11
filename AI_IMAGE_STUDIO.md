@@ -1,30 +1,31 @@
-# Navya AI Image Studio
+# Navya AI Image Studio — Free-tier only
 
-The image studio is an isolated Telegram plugin. It is auto-loaded by the existing plugin discovery system and does not modify music playback.
+The image studio uses Cloudflare Workers AI FLUX.1 schnell. It does not call OpenRouter, Gemini image models, or any paid fallback.
 
 ## Railway variables
 
-Keep the existing `OPENROUTER_API_KEY` variable. Add:
+Add these two variables to the Navya Bot Railway service:
 
-- `OPENROUTER_IMAGE_MODEL=google/gemini-3.1-flash-image`
-- `OPENROUTER_IMAGE_RESOLUTION=2K`
+- `CLOUDFLARE_ACCOUNT_ID` — your Cloudflare account ID.
+- `CLOUDFLARE_API_TOKEN` — an API token with Workers AI Read permission.
 
-The selected model must be available to your OpenRouter account and support the Images API. Set resolution to `4K` only if the selected model/provider offers it and you accept the higher cost. Image generation is a paid provider request; the bot does not promise free generations.
+The image model is fixed to `@cf/black-forest-labs/flux-1-schnell`; no paid model can be selected through an environment variable.
+
+Cloudflare publishes a Workers AI free allowance, subject to account eligibility, daily quota, and current pricing/terms. Check your Cloudflare dashboard before using it. If the free allowance is unavailable or exhausted, generation fails closed; the bot does not switch to a paid provider.
 
 ## Telegram commands
 
-- `/imagine <prompt>` — create a new image.
+- `/imagine <prompt>` — generate a new image.
 - `/image <prompt>` — alias for imagine.
-- Reply to a photo with `/edit <instruction>` — create an edited version using the photo as a reference.
 
-Examples:
+Photo editing is intentionally not enabled in this free-tier plugin because the selected FLUX.1 schnell text-to-image endpoint is not documented here as a supported image-editing endpoint. No paid service is used as a workaround.
 
-- `/imagine cinematic portrait, studio lighting, detailed background`
-- Reply to a photo: `/edit replace the background with a sunset beach`
+## Quality and limits
 
-## Notes
+This is a fast image-generation model, not a guaranteed 2K/4K studio model. The output resolution is controlled by the provider/model. The bot does not claim 4K output or unlimited free generations.
 
-- The bot sends generated output as a Telegram photo; Telegram may resize/compress photo previews.
-- Image editing requires a model that accepts reference images.
-- If the provider returns an error, check the OpenRouter key, model access, account credits, and selected resolution.
-- The plugin logs only a shortened provider error and never prints the API key.
+## References
+
+- Cloudflare model documentation: https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/
+- Cloudflare REST API: https://developers.cloudflare.com/workers-ai/api-reference/
+- Cloudflare Workers AI pricing: https://developers.cloudflare.com/workers-ai/platform/pricing/

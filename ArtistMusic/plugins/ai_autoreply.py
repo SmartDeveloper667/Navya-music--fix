@@ -437,7 +437,7 @@ async def ai_auto_reply(_, message: types.Message):
                 _auth_failed = True
                 log.warning(
                     "AI auto-reply paused: OpenAI rejected the key. "
-                    "Check GEMINI_API_KEY and free-tier project eligibility."
+                    "Check OPENAI_API_KEY and OpenAI API project access."
                 )
             else:
                 log.warning("AI auto-reply failed in chat %s: %s", chat_id, exc)

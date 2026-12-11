@@ -94,7 +94,7 @@ def _save(chat_id, role, content):
         )
 
 
-async def _ask_ai(chat_id, prompt, sender_id=None, is_owner=False):
+async def _ask_ai(chat_id, prompt, sender_id=None, is_owner=False, sender_name=None, sender_username=None):
     # Keep each participant's conversation separate inside group chats.
     history_key = f"{chat_id}:{sender_id}" if sender_id is not None else chat_id
     messages = [
@@ -138,9 +138,16 @@ async def _ask_ai(chat_id, prompt, sender_id=None, is_owner=False):
         "role": "system",
         "content": (
             f"Current message sender Telegram ID: {sender_id}. "
-            + ("This sender IS the verified owner. Address him as SMART BOY (not by a personal name). "
-               if is_owner else "This sender is NOT the owner. Do not address this person as SMART BOY. "
-                       "Use a normal friendly form of address.")
+            f"Their Telegram display name is: {sender_name or 'Unknown'}. "
+            f"Their Telegram username is: @{sender_username} . " if sender_username else
+            f"Current message sender Telegram ID: {sender_id}. "
+            f"Their Telegram display name is: {sender_name or 'Unknown'}. "
+            "They do not have a public Telegram username set. "
+        ) + (
+            "This sender IS the verified owner. Address him as SMART BOY (not by a personal name). "
+            if is_owner else "This sender is NOT the owner. Do not address this person as SMART BOY. "
+                          "Use their display name or username naturally when appropriate; never guess identity."
+        )
         ),
     })
     messages.extend(_history(history_key))
@@ -440,7 +447,12 @@ async def ai_auto_reply(_, message: types.Message):
 
     async with lock:
         try:
-            answer = await _ask_ai(chat_id, text, sender_id=sender_id, is_owner=is_owner)
+            sender_name = " ".join(part for part in [message.from_user.first_name, message.from_user.last_name] if part).strip()
+            sender_username = message.from_user.username
+            answer = await _ask_ai(
+                chat_id, text, sender_id=sender_id, is_owner=is_owner,
+                sender_name=sender_name, sender_username=sender_username,
+            )
             _save(history_key, "user", text)
             _save(history_key, "assistant", answer)
             await _send_reply_with_premium_emoji(message, answer)

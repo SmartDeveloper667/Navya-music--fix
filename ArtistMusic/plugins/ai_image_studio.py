@@ -15,61 +15,10 @@ log = logging.getLogger("ArtistMusic.ai_image")
 API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
 if API_KEY.lower().startswith("bearer "):
     API_KEY = API_KEY[7:].strip()
-MODEL = os.getenv("OPENROUTER_IMAGE_MODEL", "google/gemini-2.5-flash-image").strip()
-API_URL = "https://openrouter.ai/api/v1/chat/completions"
-TIMEOUT = aiohttp.ClientTimeout(total=150, connect=15)
-
-
-def _extract_images(data):
-    images = []
-    choices = data.get("choices") or []
-    if not choices:
-        return images
-    message = (choices[0] or {}).get("message") or {}
-    for item in message.get("images") or []:
-        if isinstance(item, dict):
-            source = item.get("image_url") or item.get("url") or item.get("data")
-            if isinstance(source, dict):
-                source = source.get("url")
-            if isinstance(source, str):
-                images.append(source)
-    content = message.get("content")
-    if isinstance(content, list):
-        for part in content:
-            if not isinstance(part, dict):
-                continue
-            if part.get("type") == "image_url":
-                source = part.get("image_url")
-                if isinstance(source, dict):
-                    source = source.get("url")
-                if isinstance(source, str):
-                    images.append(source)
-            elif part.get("type") in ("image", "output_image"):
-                source = part.get("data") or part.get("url")
-                if isinstance(source, str):
-                    images.append(source)
-    return list(dict.fromkeys(images))
-
-
-async def _download_image(source):
-    if source.startswith("data:"):
-        header, encoded = source.split(",", 1)
-        if ";base64" not in header:
-            raise RuntimeError("Unsupported image data format")
-        return base64.b64decode(encoded)
-    if source.startswith(("http://", "https://")):
-        async with aiohttp.ClientSession(timeout=TIMEOUT) as session:
-            async with session.get(source) as response:
-                if response.status != 200:
-                    raise RuntimeError(f"Image download failed (HTTP {response.status})")
-                body = await response.read()
-                if len(body) > 19 * 1024 * 1024:
-                    raise RuntimeError("Generated image is too large for Telegram")
-                return body
-    try:
-        return base64.b64decode(source, validate=True)
-    except Exception as exc:
-        raise RuntimeError("Unrecognized image response format") from exc
+MODEL = os.getenv("OPENROUTER_IMAGE_MODEL", "google/gemini-3.1-flash-image").strip()
+RESOLUTION = os.getenv("OPENROUTER_IMAGE_RESOLUTION", "2K").strip().upper()
+API_URL = "https://openrouter.ai/api/v1/images"
+TIMEOUT = aiohttp.ClientTimeout(total=180, connect=15)
 
 
 async def _generate(prompt, source_photo=None):
@@ -77,28 +26,17 @@ async def _generate(prompt, source_photo=None):
         raise RuntimeError("OPENROUTER_API_KEY is not configured")
     if not prompt.strip():
         raise RuntimeError("Please describe the image you want.")
-    user_content = [{"type": "text", "text": prompt[:3500]}]
-    if source_photo:
-        encoded = base64.b64encode(source_photo).decode("ascii")
-        user_content.append({
-            "type": "image_url",
-            "image_url": {"url": f"data:image/jpeg;base64,{encoded}"},
-        })
+
     payload = {
         "model": MODEL,
-        "messages": [
-            {
-                "role": "system",
-                "content": (
-                    "Create the image requested by the user. Return an image, not just "
-                    "a textual description. For edits, preserve the subject and key "
-                    "details unless the user asks to change them."
-                ),
-            },
-            {"role": "user", "content": user_content},
-        ],
-        "modalities": ["image", "text"],
+        "prompt": prompt[:3500],
+        "response_format": "url",
+        "resolution": RESOLUTION if RESOLUTION in ("1K", "2K", "4K") else "2K",
     }
+    if source_photo:
+        encoded = base64.b64encode(source_photo).decode("ascii")
+        payload["input_references"] = [f"data:image/jpeg;base64,{encoded}"]
+
     headers = {
         "Authorization": f"Bearer {API_KEY}",
         "Content-Type": "application/json",
@@ -112,14 +50,25 @@ async def _generate(prompt, source_photo=None):
                 error = data.get("error") if isinstance(data, dict) else None
                 detail = error.get("message") if isinstance(error, dict) else str(error or "Image provider error")
                 raise RuntimeError(f"Image provider HTTP {response.status}: {detail[:220]}")
-    if not isinstance(data, dict):
-        raise RuntimeError("Image provider returned an invalid response")
-    images = _extract_images(data)
-    if not images:
-        raise RuntimeError(
-            "Selected model returned no image. Check that OPENROUTER_IMAGE_MODEL supports image output."
-        )
-    return await _download_image(images[0])
+
+        if not isinstance(data, dict):
+            raise RuntimeError("Image provider returned an invalid response")
+        items = data.get("data") or []
+        if not items or not isinstance(items[0], dict):
+            raise RuntimeError("Image provider returned no image")
+        item = items[0]
+        if item.get("b64_json"):
+            return base64.b64decode(item["b64_json"])
+        image_url = item.get("url")
+        if not image_url:
+            raise RuntimeError("Image provider returned neither image URL nor image data")
+        async with session.get(image_url) as image_response:
+            if image_response.status != 200:
+                raise RuntimeError(f"Image download failed (HTTP {image_response.status})")
+            image_bytes = await image_response.read()
+            if len(image_bytes) > 19 * 1024 * 1024:
+                raise RuntimeError("Generated image is too large for Telegram")
+            return image_bytes
 
 
 async def _send_generated(message, prompt, source_photo=None):

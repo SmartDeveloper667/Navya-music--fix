@@ -12,66 +12,117 @@ from pyrogram import filters, types
 from ArtistMusic import app
 
 log = logging.getLogger("ArtistMusic.ai_image")
-ACCOUNT_ID = os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip()
-API_TOKEN = os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
-MODEL = "@cf/black-forest-labs/flux-1-schnell"
-API_URL = (
-    f"https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/run/{MODEL}"
-    if ACCOUNT_ID else ""
-)
-TIMEOUT = aiohttp.ClientTimeout(total=150, connect=15)
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
+MODEL = os.getenv("OPENAI_IMAGE_MODEL", "gpt-image-2.6-flare").strip()
+API_URL = "https://api.openai.com/v1/images/generations"
+TIMEOUT = aiohttp.ClientTimeout(total=180, connect=15)
 
 
 async def _generate(prompt):
-    if not ACCOUNT_ID or not API_TOKEN:
-        raise RuntimeError(
-            "Free image service setup pending: add CLOUDFLARE_ACCOUNT_ID and "
-            "CLOUDFLARE_API_TOKEN in Railway. No paid fallback is enabled."
-        )
+    if not OPENAI_API_KEY:
+        raise RuntimeError("OPENAI_API_KEY missing hai. Railway Variables mein add karo.")
     if not prompt.strip():
         raise RuntimeError("Please describe the image you want.")
-
     headers = {
-        "Authorization": f"Bearer {API_TOKEN}",
+        "Authorization": f"Bearer {OPENAI_API_KEY}",
         "Content-Type": "application/json",
     }
-    payload = {"prompt": prompt[:2048], "steps": 4}
-
+    payload = {
+        "model": MODEL,
+        "prompt": prompt[:4000],
+        "size": "1024x1024",
+        "quality": "medium",
+        "n": 1,
+    }
     async with aiohttp.ClientSession(timeout=TIMEOUT) as session:
         async with session.post(API_URL, headers=headers, json=payload) as response:
             data = await response.json(content_type=None)
             if response.status != 200:
-                errors = data.get("errors") if isinstance(data, dict) else None
-                detail = errors[0].get("message") if errors and isinstance(errors[0], dict) else "Cloudflare Workers AI request failed"
-                raise RuntimeError(f"Free image service HTTP {response.status}: {str(detail)[:200]}")
-
-    result = data.get("result") if isinstance(data, dict) else None
-    encoded = result.get("image") if isinstance(result, dict) else None
+                err = data.get("error", {}) if isinstance(data, dict) else {}
+                detail = err.get("message", "OpenAI image generation failed") if isinstance(err, dict) else str(err)
+                raise RuntimeError(f"OpenAI image API HTTP {response.status}: {str(detail)[:200]}")
+    images = data.get("data") if isinstance(data, dict) else None
+    encoded = images[0].get("b64_json") if images and isinstance(images[0], dict) else None
     if not encoded:
-        raise RuntimeError("Free image service returned no image")
-    try:
-        return base64.b64decode(encoded)
-    except Exception as exc:
-        raise RuntimeError("Free image service returned invalid image data") from exc
+        raise RuntimeError("OpenAI image API returned no image data")
+    return base64.b64decode(encoded, validate=True)
 
 
 async def _send_generated(message, prompt):
-    status = await message.reply_text("🎨 Navya free AI image bana rahi hai...")
+    status = await message.reply_text("🎨 Navya OpenAI se image bana rahi hai...")
     try:
         image_bytes = await _generate(prompt)
         await message.reply_photo(
             photo=BytesIO(image_bytes),
-            caption=f"✨ Navya AI Image Studio (Free Tier)\n{prompt[:700]}",
+            caption=f"✨ Navya AI Image Studio • OpenAI\n{prompt[:650]}",
         )
         await status.delete()
     except Exception as exc:
-        log.warning("Free image generation failed: %s", str(exc)[:220])
+        log.warning("OpenAI image generation failed: %s", str(exc)[:220])
         await status.edit_text(
-            "❌ Free image generation abhi available nahi hai. "
-            "Free quota, Cloudflare setup aur model access check karo. "
-            "Koi paid API call nahi ki gayi.\n"
+            "❌ OpenAI image generation complete nahi hui. API billing, key aur image model access check karo.\n"
             f"Details: {str(exc)[:220]}"
         )
+
+
+async def handle_photo_request(message, prompt):
+    """Use OpenAI vision and its image tool to answer about or edit an uploaded photo."""
+    if not OPENAI_API_KEY:
+        await message.reply_text("❌ OPENAI_API_KEY Railway Variables mein missing hai.")
+        return
+    status = await message.reply_text("🖼️ Navya photo dekh rahi hai...")
+    try:
+        media = await app.download_media(message, in_memory=True)
+        if media is None:
+            raise RuntimeError("Telegram photo download nahi ho paya.")
+        raw = media.getvalue() if hasattr(media, "getvalue") else bytes(media)
+        encoded = base64.b64encode(raw).decode("ascii")
+        question = prompt or "Describe this photo in Hindi."
+        payload = {
+            "model": os.getenv("OPENAI_CHAT_MODEL", "gpt-6.2-astra").strip(),
+            "instructions": (
+                "You are Navya, a friendly Hindi/Hinglish assistant. Understand the uploaded photo. "
+                "If the user asks to edit it, call the image_generation tool with action edit, "
+                "preserving identity, face, pose and all unrequested details. If the user asks a "
+                "question, answer in text and do not create an image. Reproduce requested added text exactly."
+            ),
+            "input": [{
+                "role": "user",
+                "content": [
+                    {"type": "input_text", "text": question[:2000]},
+                    {"type": "input_image", "image_url": f"data:image/jpeg;base64,{encoded}", "detail": "high"}
+                ]
+            }],
+            "tools": [{"type": "image_generation", "model": MODEL, "action": "auto"}],
+            "store": False,
+        }
+        headers = {"Authorization": f"Bearer {OPENAI_API_KEY}", "Content-Type": "application/json"}
+        async with aiohttp.ClientSession(timeout=TIMEOUT) as session:
+            async with session.post("https://api.openai.com/v1/responses", headers=headers, json=payload) as response:
+                data = await response.json(content_type=None)
+                if response.status != 200:
+                    err = data.get("error", {}) if isinstance(data, dict) else {}
+                    detail = err.get("message", "OpenAI photo request failed") if isinstance(err, dict) else str(err)
+                    raise RuntimeError(f"OpenAI photo API HTTP {response.status}: {str(detail)[:200]}")
+        generated = [
+            item.get("result") for item in data.get("output", [])
+            if isinstance(item, dict) and item.get("type") == "image_generation_call" and item.get("result")
+        ]
+        answers = [
+            part.get("text", "")
+            for item in data.get("output", []) if isinstance(item, dict) and item.get("type") == "message"
+            for part in item.get("content", []) if isinstance(part, dict) and part.get("type") == "output_text"
+        ]
+        if generated:
+            await message.reply_photo(photo=BytesIO(base64.b64decode(generated[0])), caption="✨ Navya AI Photo Edit • OpenAI")
+        elif answers:
+            await message.reply_text("\n".join(answers)[:4000])
+        else:
+            raise RuntimeError("OpenAI returned no text or edited image.")
+        await status.delete()
+    except Exception as exc:
+        log.warning("OpenAI photo processing failed: %s", str(exc)[:220])
+        await status.edit_text(f"❌ Photo process nahi ho payi. API access/billing check karo.\n{str(exc)[:220]}")
 
 
 def _natural_image_prompt(text):

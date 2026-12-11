@@ -461,7 +461,7 @@ async def ai_autoreply_test(_, message: types.Message):
     """Owner-only direct provider test with a readable diagnostic."""
     global _credits_exhausted, _auth_failed
     if not API_KEY:
-        await message.reply_text(f"❌ {{'GEMINI_API_KEY' if AI_PROVIDER == 'gemini' else ('MISTRAL_API_KEY' if AI_PROVIDER == 'mistral' else 'OPENROUTER_API_KEY')}} is missing in Railway Variables.")
+        await message.reply_text(f"❌ {'GEMINI_API_KEY' if AI_PROVIDER == 'gemini' else ('MISTRAL_API_KEY' if AI_PROVIDER == 'mistral' else 'OPENROUTER_API_KEY')} is missing in Railway Variables.")
         return
     try:
         answer = await _ask_ai(message.chat.id, "Reply with exactly: AI TEST OK")

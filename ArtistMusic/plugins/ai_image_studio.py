@@ -62,7 +62,6 @@ async def _send_generated(message, prompt):
         await message.reply_photo(
             photo=BytesIO(image_bytes),
             caption=f"✨ Navya AI Image Studio (Free Tier)\n{prompt[:700]}",
-            reply_to_message_id=message.id,
         )
         await status.delete()
     except Exception as exc:

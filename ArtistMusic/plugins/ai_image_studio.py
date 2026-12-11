@@ -81,7 +81,7 @@ async def _send_generated(message, prompt):
 def _find_overlay_font():
     """Find a readable system font; use Pillow's built-in font as a final fallback."""
     roots = ("/usr/share/fonts", "/usr/local/share/fonts")
-    preferred = ("DejaVuSans-Bold.ttf", "NotoSansDevanagari-Bold.ttf",
+    preferred = ("NotoSansDevanagari-Bold.ttf", "DejaVuSans-Bold.ttf",
                  "NotoSans-Bold.ttf", "LiberationSans-Bold.ttf")
     found = []
     for root in roots:

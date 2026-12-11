@@ -442,12 +442,23 @@ async def ai_auto_reply(_, message: types.Message):
             _save(history_key, "assistant", answer)
             await _send_reply_with_premium_emoji(message, answer)
         except Exception as exc:
-            if "Gemini free-tier HTTP 429" in str(exc) or "Gemini free-tier HTTP 402" in str(exc):
+            error_text = str(exc)
+            if any(code in error_text for code in (
+                "Gemini free-tier HTTP 429",
+                "Gemini free-tier HTTP 402",
+                "Gemini free-tier HTTP 403",
+            )):
                 _credits_exhausted = True
-                log.warning("AI auto-reply paused: free-tier quota/allowance unavailable. No paid fallback was attempted.", AI_PROVIDER)
-            elif f"{AI_PROVIDER.title()} HTTP 401" in str(exc):
+                log.warning(
+                    "AI auto-reply paused: Gemini free-tier quota/access unavailable. "
+                    "No paid fallback was attempted."
+                )
+            elif "Gemini free-tier HTTP 401" in error_text:
                 _auth_failed = True
-                log.warning("AI auto-reply paused: Gemini rejected the key or project free-tier access. Check GEMINI_API_KEY and free-tier eligibility.", AI_PROVIDER)
+                log.warning(
+                    "AI auto-reply paused: Gemini rejected the key. "
+                    "Check GEMINI_API_KEY and free-tier project eligibility."
+                )
             else:
                 log.warning("AI auto-reply failed in chat %s: %s", chat_id, exc)
 
@@ -491,13 +502,13 @@ async def ai_autoreply_test(_, message: types.Message):
         await message.reply_text(
             "❌ AI provider test failed.\n"
             f"Reason: {str(exc)[:700]}\n\n"
-            "Check the selected provider API key, model access, and provider credits."
+            "Check GEMINI_API_KEY, model access, and whether this Google AI Studio project has free-tier access. No paid fallback is configured."
         )
 
 
 if not API_KEY:
     log.warning(
-        "AI auto-reply plugin loaded but is inactive: set the API key for the selected provider in Railway Variables."
+        "AI auto-reply plugin loaded but is inactive: set GEMINI_API_KEY in Railway Variables (free-only mode)."
     )
 else:
     log.info(

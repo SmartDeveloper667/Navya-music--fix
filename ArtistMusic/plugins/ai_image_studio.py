@@ -79,9 +79,9 @@ def _natural_image_prompt(text):
     lower = text.lower()
     name = "SMART BOY"
     import re
-    match = re.search(r'\b(?:naam|name)\s+(?:ka|ki|ke)?\\s*([a-z][a-z0-9 _-]{1,24})', text, re.I)
+    match = re.search(r'\b(?:naam|name)\s+(?:ka|ki|ke)?\s*([a-z][a-z0-9 _-]{1,24})', text, re.I)
     if match:
-        candidate = re.split(r'\b(?:ka|ki|ke|dp|photo|image|wali|wala)\\b', match.group(1), flags=re.I)[0].strip(" _-")
+        candidate = re.split(r'\b(?:ka|ki|ke|dp|photo|image|wali|wala)\b', match.group(1), flags=re.I)[0].strip(" _-")
         if candidate and len(candidate) <= 24:
             name = candidate.upper()
 

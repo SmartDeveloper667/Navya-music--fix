@@ -179,7 +179,7 @@ async def _ask_ai(chat_id, prompt, sender_id=None, is_owner=False, sender_name=N
         prompt_feedback = data.get("promptFeedback") or {}
         block_reason = prompt_feedback.get("blockReason") if isinstance(prompt_feedback, dict) else None
         if block_reason:
-            raise RuntimeError(f"Gemini blocked the prompt: {block_reason}")
+            raise RuntimeError(f"OpenAI blocked the prompt: {block_reason}")
         raise RuntimeError("AI provider returned an empty response")
     return answer.strip()[:4000]
 
@@ -435,14 +435,14 @@ async def ai_auto_reply(_, message: types.Message):
             )):
                 _credits_exhausted = True
                 log.warning(
-                    "AI auto-reply paused: Gemini free-tier quota/access unavailable. "
+                    "AI auto-reply paused: OpenAI API quota/access unavailable. "
                     "No paid fallback was attempted."
                 )
             elif "OpenAI API HTTP 401" in error_text:
                 _auth_failed = True
                 log.warning(
-                    "AI auto-reply paused: Gemini rejected the key. "
-                    "Check GEMINI_API_KEY and free-tier project eligibility."
+                    "AI auto-reply paused: OpenAI rejected the key. "
+                    "Check OPENAI_API_KEY and OpenAI API project access."
                 )
             else:
                 log.warning("AI auto-reply failed in chat %s: %s", chat_id, exc)
@@ -471,14 +471,14 @@ async def ai_autoreply_test(_, message: types.Message):
     """Owner-only direct provider test with a readable diagnostic."""
     global _credits_exhausted, _auth_failed
     if not API_KEY:
-        await message.reply_text("❌ GEMINI_API_KEY is missing in Railway Variables. Free-only mode does not use paid providers.")
+        await message.reply_text("❌ OPENAI_API_KEY is missing in Railway Variables.")
         return
     try:
         answer = await _ask_ai(message.chat.id, "Reply with exactly: AI TEST OK")
         _credits_exhausted = False
         _auth_failed = False
         await message.reply_text(
-            f"✅ Gemini API connection works (free-only mode).\n\n"
+            f"✅ OpenAI Chat API connection works.\n\n"
             f"Model: {MODEL}\n"
             f"AI response: {answer[:1000]}"
         )
@@ -487,13 +487,13 @@ async def ai_autoreply_test(_, message: types.Message):
         await message.reply_text(
             "❌ AI provider test failed.\n"
             f"Reason: {str(exc)[:700]}\n\n"
-            "Check GEMINI_API_KEY, model access, and whether this Google AI Studio project has free-tier access. No paid fallback is configured."
+            "Check OPENAI_API_KEY, OPENAI_CHAT_MODEL, API billing and model access."
         )
 
 
 if not API_KEY:
     log.warning(
-        "AI auto-reply plugin loaded but is inactive: set GEMINI_API_KEY in Railway Variables (free-only mode)."
+        "AI auto-reply plugin loaded but is inactive: set OPENAI_API_KEY in Railway Variables."
     )
 else:
     log.info(

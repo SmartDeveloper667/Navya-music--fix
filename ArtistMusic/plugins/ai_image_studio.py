@@ -4,7 +4,6 @@
 import base64
 import logging
 import os
-import mimetypes
 from io import BytesIO
 
 import aiohttp
@@ -14,7 +13,7 @@ from ArtistMusic import app
 
 log = logging.getLogger("ArtistMusic.ai_image")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
-MODEL = os.getenv("OPENAI_IMAGE_MODEL", "gpt-image-2.6-flare").strip()
+MODEL = os.getenv("OPENAI_IMAGE_MODEL", "gpt-image-2.5-flare").strip()
 API_URL = "https://api.openai.com/v1/images/generations"
 TIMEOUT = aiohttp.ClientTimeout(total=180, connect=15)
 

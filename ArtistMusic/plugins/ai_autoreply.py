@@ -22,9 +22,23 @@ from ArtistMusic import app, config
 
 log = logging.getLogger("ArtistMusic.ai_autoreply")
 
-OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-MODEL = os.getenv("OPENROUTER_MODEL", "openrouter/auto")
-API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
+AI_PROVIDER = os.getenv("AI_PROVIDER", "mistral" if os.getenv("MISTRAL_API_KEY") else "openrouter").strip().lower()
+if AI_PROVIDER not in ("mistral", "openrouter"):
+    AI_PROVIDER = "mistral" if os.getenv("MISTRAL_API_KEY") else "openrouter"
+API_URL = (
+    "https://api.mistral.ai/v1/chat/completions"
+    if AI_PROVIDER == "mistral"
+    else "https://openrouter.ai/api/v1/chat/completions"
+)
+MODEL = os.getenv(
+    "MISTRAL_MODEL" if AI_PROVIDER == "mistral" else "OPENROUTER_MODEL",
+    "mistral-small-latest" if AI_PROVIDER == "mistral" else "openrouter/auto",
+)
+API_KEY = (
+    os.getenv("MISTRAL_API_KEY", "").strip()
+    if AI_PROVIDER == "mistral"
+    else os.getenv("OPENROUTER_API_KEY", "").strip()
+)
 # Accept either a raw OpenRouter key or a value copied with the Bearer prefix.
 if API_KEY.lower().startswith("bearer "):
     API_KEY = API_KEY[7:].strip()
@@ -121,9 +135,10 @@ async def _ask_ai(chat_id, prompt):
     headers = {
         "Authorization": f"Bearer {API_KEY}",
         "Content-Type": "application/json",
-        "HTTP-Referer": "https://github.com/SmartDeveloper667/Navya-music--fix",
-        "X-Title": "Navya Music AI Auto Reply",
     }
+    if AI_PROVIDER == "openrouter":
+        headers["HTTP-Referer"] = "https://github.com/SmartDeveloper667/Navya-music--fix"
+        headers["X-Title"] = "Navya Music AI Auto Reply"
     payload = {
         "model": MODEL,
         "messages": messages,
@@ -132,14 +147,14 @@ async def _ask_ai(chat_id, prompt):
     }
 
     async with aiohttp.ClientSession(timeout=timeout) as session:
-        async with session.post(OPENROUTER_URL, headers=headers, json=payload) as response:
+        async with session.post(API_URL, headers=headers, json=payload) as response:
             data = await response.json(content_type=None)
             if not isinstance(data, dict):
                 raise RuntimeError("AI provider returned an invalid response")
             if response.status != 200:
                 error_data = data.get("error") or {}
                 detail = error_data.get("message", "AI provider error") if isinstance(error_data, dict) else str(error_data)
-                raise RuntimeError(f"OpenRouter HTTP {response.status}: {str(detail)[:180]}")
+                raise RuntimeError(f"{AI_PROVIDER.title()} HTTP {response.status}: {str(detail)[:180]}")
     choices = data.get("choices") or []
     first = choices[0] if choices and isinstance(choices[0], dict) else {}
     message_data = first.get("message") or {}
@@ -369,12 +384,12 @@ async def ai_auto_reply(_, message: types.Message):
             _save(chat_id, "assistant", answer)
             await _send_reply_with_premium_emoji(message, answer)
         except Exception as exc:
-            if "OpenRouter HTTP 402" in str(exc):
+            if f"{AI_PROVIDER.title()} HTTP 402" in str(exc):
                 _credits_exhausted = True
-                log.warning("AI auto-reply paused: OpenRouter credits are insufficient. Add credits, then run /aitest.")
-            elif "OpenRouter HTTP 401" in str(exc):
+                log.warning("AI auto-reply paused: %s credits are insufficient. Check provider billing, then run /aitest.", AI_PROVIDER)
+            elif f"{AI_PROVIDER.title()} HTTP 401" in str(exc):
                 _auth_failed = True
-                log.warning("AI auto-reply paused: OpenRouter rejected authentication. Check Railway OPENROUTER_API_KEY (raw key, no quotes); then run /aitest.")
+                log.warning("AI auto-reply paused: %s rejected authentication. Check the matching Railway API key variable; then run /aitest.", AI_PROVIDER)
             else:
                 log.warning("AI auto-reply failed in chat %s: %s", chat_id, exc)
 
@@ -402,7 +417,7 @@ async def ai_autoreply_test(_, message: types.Message):
     """Owner-only direct provider test with a readable diagnostic."""
     global _credits_exhausted, _auth_failed
     if not API_KEY:
-        await message.reply_text("❌ OPENROUTER_API_KEY is missing in Railway Variables.")
+        await message.reply_text(f"❌ {'MISTRAL_API_KEY' if AI_PROVIDER == 'mistral' else 'OPENROUTER_API_KEY'} is missing in Railway Variables.")
         return
     try:
         answer = await _ask_ai(message.chat.id, "Reply with exactly: AI TEST OK")
@@ -418,17 +433,17 @@ async def ai_autoreply_test(_, message: types.Message):
         await message.reply_text(
             "❌ AI provider test failed.\n"
             f"Reason: {str(exc)[:700]}\n\n"
-            "Check OPENROUTER_API_KEY, model access, and provider credits."
+            "Check the selected provider API key, model access, and provider credits."
         )
 
 
 if not API_KEY:
     log.warning(
-        "AI auto-reply plugin loaded but is inactive: set OPENROUTER_API_KEY in Railway Variables."
+        "AI auto-reply plugin loaded but is inactive: set MISTRAL_API_KEY (or OPENROUTER_API_KEY when AI_PROVIDER=openrouter) in Railway Variables."
     )
 else:
     log.info(
-        "AI auto-reply plugin loaded (model=%s, groups=%s).",
+        "AI auto-reply plugin loaded (provider=%s, model=%s, groups=%s).",
         MODEL,
         "enabled" if GROUPS_ENABLED else "disabled",
     )

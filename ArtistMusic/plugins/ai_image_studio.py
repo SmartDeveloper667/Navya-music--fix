@@ -4,6 +4,7 @@
 import base64
 import logging
 import os
+import mimetypes
 from io import BytesIO
 
 import aiohttp
@@ -79,6 +80,77 @@ async def _send_generated(message, prompt):
             f"Details: {str(exc)[:220]}"
         )
 
+
+
+async def handle_photo_request(message, prompt):
+    """Understand an uploaded photo and optionally edit it using OpenAI image generation."""
+    if not OPENAI_API_KEY:
+        await message.reply_text("❌ OPENAI_API_KEY Railway Variables mein missing hai.")
+        return True
+    status = await message.reply_text("🖼️ Navya photo dekh rahi hai...")
+    try:
+        media = await app.download_media(message, in_memory=True)
+        if media is None:
+            raise RuntimeError("Telegram photo download nahi ho paya.")
+        image_bytes = media.getvalue() if hasattr(media, "getvalue") else bytes(media)
+        mime_type = "image/jpeg"
+        encoded = base64.b64encode(image_bytes).decode("ascii")
+        user_prompt = (prompt or "Is photo ko dhyan se dekho aur batao ismein kya hai.").strip()
+        payload = {
+            "model": os.getenv("OPENAI_CHAT_MODEL", "gpt-6.2-astra").strip(),
+            "instructions": (
+                "You are Navya, a friendly Hindi/Hinglish assistant. Understand the user's photo. "
+                "If the user asks to edit the photo, use the image_generation tool to edit the supplied "
+                "photo while preserving the person's identity, face, pose and other details unless asked. "
+                "If the user asks a question about the photo, answer in text instead of creating an image. "
+                "When adding requested text, reproduce its spelling exactly and make it clearly readable."
+            ),
+            "input": [{
+                "role": "user",
+                "content": [
+                    {"type": "input_text", "text": user_prompt[:2000]},
+                    {"type": "input_image", "image_url": f"data:{mime_type};base64,{encoded}", "detail": "high"}
+                ]
+            }],
+            "tools": [{"type": "image_generation"}],
+            "store": False,
+        }
+        headers = {"Authorization": f"Bearer {OPENAI_API_KEY}", "Content-Type": "application/json"}
+        async with aiohttp.ClientSession(timeout=TIMEOUT) as session:
+            async with session.post("https://api.openai.com/v1/responses", headers=headers, json=payload) as response:
+                data = await response.json(content_type=None)
+                if response.status != 200:
+                    err = data.get("error", {}) if isinstance(data, dict) else {}
+                    detail = err.get("message", "OpenAI photo request failed") if isinstance(err, dict) else str(err)
+                    raise RuntimeError(f"OpenAI photo API HTTP {response.status}: {str(detail)[:200]}")
+        generated = []
+        answers = []
+        for item in data.get("output", []):
+            if not isinstance(item, dict):
+                continue
+            if item.get("type") == "image_generation_call" and item.get("result"):
+                generated.append(item["result"])
+            elif item.get("type") == "message":
+                for part in item.get("content", []):
+                    if isinstance(part, dict) and part.get("type") == "output_text":
+                        answers.append(part.get("text", ""))
+        if generated:
+            await message.reply_photo(
+                photo=BytesIO(base64.b64decode(generated[0])),
+                caption="✨ Navya AI Photo Edit • OpenAI"
+            )
+        elif answers:
+            await message.reply_text("\\n".join(answers)[:4000])
+        else:
+            raise RuntimeError("OpenAI returned no text or edited image.")
+        await status.delete()
+    except Exception as exc:
+        log.warning("OpenAI photo understanding/edit failed: %s", str(exc)[:220])
+        await status.edit_text(
+            "❌ Photo process nahi ho payi. OpenAI API billing, model access aur key check karo.\\n"
+            f"Details: {str(exc)[:220]}"
+        )
+    return True
 
 def _natural_image_prompt(text):
     """Build a safe, readable image prompt from a casual Hindi/Hinglish request."""

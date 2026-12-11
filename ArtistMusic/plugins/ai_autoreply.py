@@ -19,16 +19,15 @@ from pyrogram import filters, types
 from pyrogram.enums import ChatType
 
 from ArtistMusic import app, config
-from ArtistMusic.plugins.ai_image_studio import handle_natural_image_request
+from ArtistMusic.plugins.ai_image_studio import handle_natural_image_request, handle_photo_request
 
 log = logging.getLogger("ArtistMusic.ai_autoreply")
 
-# FREE-ONLY MODE: use Gemini API only; never auto-fallback to Mistral/OpenRouter.
-# Keep this key on an eligible free-tier Google AI Studio project.
-AI_PROVIDER = "gemini"
-API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
-API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+# OpenAI Responses API: conversation, vision and tool-enabled assistant.
+AI_PROVIDER = "openai"
+API_URL = "https://api.openai.com/v1/responses"
+MODEL = os.getenv("OPENAI_CHAT_MODEL", "gpt-6.2-astra").strip()
+API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
 if API_KEY.lower().startswith("bearer "):
     API_KEY = API_KEY[7:].strip()
 DB_PATH = Path(os.getenv("AI_AUTOREPLY_DB", "ai_autoreply.sqlite3"))
@@ -139,77 +138,48 @@ async def _ask_ai(chat_id, prompt, sender_id=None, is_owner=False, sender_name=N
     messages.extend(_history(history_key))
     messages.append({"role": "user", "content": prompt[:3000]})
 
-    timeout = aiohttp.ClientTimeout(total=45, connect=10)
-    if AI_PROVIDER == "gemini":
-        headers = {"x-goog-api-key": API_KEY, "Content-Type": "application/json"}
-        system_text = "\n\n".join(
-            item["content"] for item in messages if item.get("role") == "system"
-        )
-        contents = [
-            {
-                "role": "model" if item.get("role") == "assistant" else "user",
-                "parts": [{"text": item.get("content", "")}],
-            }
-            for item in messages if item.get("role") in ("user", "assistant")
-        ]
-        payload = {
-            "systemInstruction": {"parts": [{"text": system_text}]},
-            "contents": contents,
-            "generationConfig": {
-                "maxOutputTokens": MAX_TOKENS,
-                "temperature": 0.7,
-            },
-        }
-        request_url = API_URL.format(model=MODEL)
-    else:
-        headers = {
-            "Authorization": f"Bearer {API_KEY}",
-            "Content-Type": "application/json",
-        }
-        if AI_PROVIDER == "openrouter":
-            headers["HTTP-Referer"] = "https://github.com/SmartDeveloper667/Navya-music--fix"
-            headers["X-Title"] = "Navya Music AI Auto Reply"
-        payload = {
-            "model": MODEL,
-            "messages": messages,
-            "max_tokens": MAX_TOKENS,
-            "temperature": 0.7,
-        }
-        request_url = API_URL
-
+    timeout = aiohttp.ClientTimeout(total=60, connect=10)
+    system_text = "\n\n".join(
+        item["content"] for item in messages if item.get("role") == "system"
+    )
+    conversation = [
+        {"role": item["role"], "content": item.get("content", "")}
+        for item in messages if item.get("role") in ("user", "assistant")
+    ]
+    payload = {
+        "model": MODEL,
+        "instructions": system_text,
+        "input": conversation,
+        "max_output_tokens": MAX_TOKENS,
+        "store": False,
+    }
+    headers = {
+        "Authorization": f"Bearer {API_KEY}",
+        "Content-Type": "application/json",
+    }
     async with aiohttp.ClientSession(timeout=timeout) as session:
-        async with session.post(request_url, headers=headers, json=payload) as response:
+        async with session.post(API_URL, headers=headers, json=payload) as response:
             data = await response.json(content_type=None)
             if not isinstance(data, dict):
-                raise RuntimeError("AI provider returned an invalid response")
+                raise RuntimeError("OpenAI returned an invalid response")
             if response.status != 200:
                 error_data = data.get("error") or {}
-                if isinstance(error_data, dict):
-                    detail = error_data.get("message") or error_data.get("status") or data.get("detail") or data.get("message") or "AI provider error"
-                else:
-                    detail = error_data or data.get("detail") or data.get("message") or "AI provider error"
-                raise RuntimeError(f"Gemini free-tier HTTP {response.status}: {str(detail)[:180]}")
+                detail = error_data.get("message", "OpenAI API error") if isinstance(error_data, dict) else str(error_data)
+                raise RuntimeError(f"OpenAI API HTTP {response.status}: {str(detail)[:180]}")
 
-    if AI_PROVIDER == "gemini":
-        candidates = data.get("candidates") or []
-        first = candidates[0] if candidates and isinstance(candidates[0], dict) else {}
-        content_data = first.get("content") or {}
-        parts = content_data.get("parts") or []
-        answer = "\n".join(
-            part.get("text", "") for part in parts
-            if isinstance(part, dict) and isinstance(part.get("text"), str)
-        )
-    else:
-        choices = data.get("choices") or []
-        first = choices[0] if choices and isinstance(choices[0], dict) else {}
-        message_data = first.get("message") or {}
-        answer = message_data.get("content", "") if isinstance(message_data, dict) else ""
+    answer = "\n".join(
+        part.get("text", "")
+        for item in data.get("output", [])
+        if isinstance(item, dict) and item.get("type") == "message"
+        for part in item.get("content", [])
+        if isinstance(part, dict) and part.get("type") == "output_text"
+    )
 
     if not isinstance(answer, str) or not answer.strip():
         prompt_feedback = data.get("promptFeedback") or {}
         block_reason = prompt_feedback.get("blockReason") if isinstance(prompt_feedback, dict) else None
         if block_reason:
-            raise RuntimeError(f"Gemini blocked the prompt: {block_reason}")
+            raise RuntimeError(f"OpenAI blocked the prompt: {block_reason}")
         raise RuntimeError("AI provider returned an empty response")
     return answer.strip()[:4000]
 
@@ -348,7 +318,7 @@ async def _mentions_other_user(message, text):
     return False
 
 
-@app.on_message((filters.text | filters.sticker) & ~filters.bot & ~filters.service, group=90)
+@app.on_message((filters.text | filters.photo | filters.sticker) & ~filters.bot & ~filters.service, group=90)
 async def ai_auto_reply(_, message: types.Message):
     global ENABLED, _credits_exhausted, _auth_failed
 
@@ -404,6 +374,15 @@ async def ai_auto_reply(_, message: types.Message):
             log.warning("Random sticker reply failed in chat %s: %s", message.chat.id, exc)
         return
 
+    if message.photo:
+        if not is_private and message.reply_to_message is not None:
+            me = await app.get_me()
+            replied_user = message.reply_to_message.from_user
+            if not replied_user or replied_user.id != me.id:
+                return
+        await handle_photo_request(message, (message.caption or "").strip())
+        return
+
     text = (message.text or message.caption or "").strip()
     if text.startswith("/"):
         return
@@ -422,7 +401,7 @@ async def ai_auto_reply(_, message: types.Message):
     if not text:
         return
 
-    # Handle explicit natural-language image requests before Gemini chat.
+    # Handle explicit natural-language image requests before OpenAI chat.
     # Returning here prevents Navya from replying with chat text instead of an image.
     if await handle_natural_image_request(message, text):
         return
@@ -450,20 +429,20 @@ async def ai_auto_reply(_, message: types.Message):
         except Exception as exc:
             error_text = str(exc)
             if any(code in error_text for code in (
-                "Gemini free-tier HTTP 429",
-                "Gemini free-tier HTTP 402",
-                "Gemini free-tier HTTP 403",
+                "OpenAI API HTTP 429",
+                "OpenAI API HTTP 402",
+                "OpenAI API HTTP 403",
             )):
                 _credits_exhausted = True
                 log.warning(
-                    "AI auto-reply paused: Gemini free-tier quota/access unavailable. "
+                    "AI auto-reply paused: OpenAI API quota/access unavailable. "
                     "No paid fallback was attempted."
                 )
-            elif "Gemini free-tier HTTP 401" in error_text:
+            elif "OpenAI API HTTP 401" in error_text:
                 _auth_failed = True
                 log.warning(
-                    "AI auto-reply paused: Gemini rejected the key. "
-                    "Check GEMINI_API_KEY and free-tier project eligibility."
+                    "AI auto-reply paused: OpenAI rejected the key. "
+                    "Check OPENAI_API_KEY and OpenAI API project access."
                 )
             else:
                 log.warning("AI auto-reply failed in chat %s: %s", chat_id, exc)
@@ -492,14 +471,14 @@ async def ai_autoreply_test(_, message: types.Message):
     """Owner-only direct provider test with a readable diagnostic."""
     global _credits_exhausted, _auth_failed
     if not API_KEY:
-        await message.reply_text("❌ GEMINI_API_KEY is missing in Railway Variables. Free-only mode does not use paid providers.")
+        await message.reply_text("❌ OPENAI_API_KEY is missing in Railway Variables.")
         return
     try:
         answer = await _ask_ai(message.chat.id, "Reply with exactly: AI TEST OK")
         _credits_exhausted = False
         _auth_failed = False
         await message.reply_text(
-            f"✅ Gemini API connection works (free-only mode).\n\n"
+            f"✅ OpenAI Chat API connection works.\n\n"
             f"Model: {MODEL}\n"
             f"AI response: {answer[:1000]}"
         )
@@ -508,13 +487,13 @@ async def ai_autoreply_test(_, message: types.Message):
         await message.reply_text(
             "❌ AI provider test failed.\n"
             f"Reason: {str(exc)[:700]}\n\n"
-            "Check GEMINI_API_KEY, model access, and whether this Google AI Studio project has free-tier access. No paid fallback is configured."
+            "Check OPENAI_API_KEY, OPENAI_CHAT_MODEL, API billing and model access."
         )
 
 
 if not API_KEY:
     log.warning(
-        "AI auto-reply plugin loaded but is inactive: set GEMINI_API_KEY in Railway Variables (free-only mode)."
+        "AI auto-reply plugin loaded but is inactive: set OPENAI_API_KEY in Railway Variables."
     )
 else:
     log.info(

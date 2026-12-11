@@ -153,7 +153,10 @@ async def _ask_ai(chat_id, prompt):
                 raise RuntimeError("AI provider returned an invalid response")
             if response.status != 200:
                 error_data = data.get("error") or {}
-                detail = error_data.get("message", "AI provider error") if isinstance(error_data, dict) else str(error_data)
+                if isinstance(error_data, dict):
+                    detail = error_data.get("message") or data.get("detail") or data.get("message") or "AI provider error"
+                else:
+                    detail = error_data or data.get("detail") or data.get("message") or "AI provider error"
                 raise RuntimeError(f"{AI_PROVIDER.title()} HTTP {response.status}: {str(detail)[:180]}")
     choices = data.get("choices") or []
     first = choices[0] if choices and isinstance(choices[0], dict) else {}

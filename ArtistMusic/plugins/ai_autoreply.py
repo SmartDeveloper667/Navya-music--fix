@@ -19,7 +19,7 @@ from pyrogram import filters, types
 from pyrogram.enums import ChatType
 
 from ArtistMusic import app, config
-from ArtistMusic.plugins.ai_image_studio import handle_natural_image_request
+from ArtistMusic.plugins.ai_image_studio import handle_natural_image_request, handle_photo_request
 
 log = logging.getLogger("ArtistMusic.ai_autoreply")
 
@@ -318,7 +318,7 @@ async def _mentions_other_user(message, text):
     return False
 
 
-@app.on_message((filters.text | filters.sticker) & ~filters.bot & ~filters.service, group=90)
+@app.on_message((filters.text | filters.photo | filters.sticker) & ~filters.bot & ~filters.service, group=90)
 async def ai_auto_reply(_, message: types.Message):
     global ENABLED, _credits_exhausted, _auth_failed
 
@@ -372,6 +372,15 @@ async def ai_auto_reply(_, message: types.Message):
             del recent[:-12]
         except Exception as exc:
             log.warning("Random sticker reply failed in chat %s: %s", message.chat.id, exc)
+        return
+
+    if message.photo:
+        if not is_private and message.reply_to_message is not None:
+            me = await app.get_me()
+            replied_user = message.reply_to_message.from_user
+            if not replied_user or replied_user.id != me.id:
+                return
+        await handle_photo_request(message, (message.caption or "").strip())
         return
 
     text = (message.text or message.caption or "").strip()

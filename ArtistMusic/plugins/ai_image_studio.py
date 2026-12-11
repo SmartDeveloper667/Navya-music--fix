@@ -1,5 +1,5 @@
-# NAVYA AI IMAGE STUDIO - FREE TIER ONLY
-# Cloudflare Workers AI FLUX.1 schnell. No paid-provider fallback.
+# NAVYA AI IMAGE STUDIO - OPENAI GPT IMAGE
+# Official OpenAI Images API.
 
 import base64
 import logging

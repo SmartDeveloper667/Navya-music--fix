@@ -147,7 +147,6 @@ async def _ask_ai(chat_id, prompt, sender_id=None, is_owner=False, sender_name=N
             "This sender IS the verified owner. Address him as SMART BOY (not by a personal name). "
             if is_owner else "This sender is NOT the owner. Do not address this person as SMART BOY. "
                           "Use their display name or username naturally when appropriate; never guess identity."
-        )
         ),
     })
     messages.extend(_history(history_key))

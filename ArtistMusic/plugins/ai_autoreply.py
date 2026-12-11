@@ -444,6 +444,7 @@ if not API_KEY:
 else:
     log.info(
         "AI auto-reply plugin loaded (provider=%s, model=%s, groups=%s).",
+        AI_PROVIDER,
         MODEL,
         "enabled" if GROUPS_ENABLED else "disabled",
     )

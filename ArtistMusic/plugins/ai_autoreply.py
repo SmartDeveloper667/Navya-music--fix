@@ -94,7 +94,9 @@ def _save(chat_id, role, content):
         )
 
 
-async def _ask_ai(chat_id, prompt):
+async def _ask_ai(chat_id, prompt, sender_id=None, is_owner=False):
+    # Keep each participant's conversation separate inside group chats.
+    history_key = f"{chat_id}:{sender_id}" if sender_id is not None else chat_id
     messages = [
         {
             "role": "system",
@@ -130,7 +132,16 @@ async def _ask_ai(chat_id, prompt):
             "Never say you cannot access a clock."
         ),
     })
-    messages.extend(_history(chat_id))
+    messages.append({
+        "role": "system",
+        "content": (
+            f"Current message sender Telegram ID: {sender_id}. "
+            + ("This sender IS the verified owner. Address him as SMART BOY (not by a personal name). "
+               if is_owner else "This sender is NOT the owner. Do not address this person as SMART BOY. "
+                       "Use a normal friendly form of address.")
+        ),
+    })
+    messages.extend(_history(history_key))
     messages.append({"role": "user", "content": prompt[:3000]})
 
     timeout = aiohttp.ClientTimeout(total=45, connect=10)
@@ -417,15 +428,19 @@ async def ai_auto_reply(_, message: types.Message):
         return
 
     chat_id = message.chat.id
+    sender_id = message.from_user.id
+    owner_id = int(getattr(config, "OWNER_ID", 9256807263))
+    is_owner = sender_id == owner_id
+    history_key = f"{chat_id}:{sender_id}"
     lock = _locks.setdefault(chat_id, asyncio.Lock())
     if lock.locked():
         return
 
     async with lock:
         try:
-            answer = await _ask_ai(chat_id, text)
-            _save(chat_id, "user", text)
-            _save(chat_id, "assistant", answer)
+            answer = await _ask_ai(chat_id, text, sender_id=sender_id, is_owner=is_owner)
+            _save(history_key, "user", text)
+            _save(history_key, "assistant", answer)
             await _send_reply_with_premium_emoji(message, answer)
         except Exception as exc:
             if f"{AI_PROVIDER.title()} HTTP 402" in str(exc):

@@ -430,13 +430,13 @@ async def ai_auto_reply(_, message: types.Message):
             )):
                 _credits_exhausted = True
                 log.warning(
-                    "AI auto-reply paused: Gemini free-tier quota/access unavailable. "
+                    "AI auto-reply paused: OpenAI API quota/access unavailable. "
                     "No paid fallback was attempted."
                 )
             elif "OpenAI Chat API HTTP 401" in error_text:
                 _auth_failed = True
                 log.warning(
-                    "AI auto-reply paused: Gemini rejected the key. "
+                    "AI auto-reply paused: OpenAI rejected the key. "
                     "Check GEMINI_API_KEY and free-tier project eligibility."
                 )
             else:
@@ -466,14 +466,14 @@ async def ai_autoreply_test(_, message: types.Message):
     """Owner-only direct provider test with a readable diagnostic."""
     global _credits_exhausted, _auth_failed
     if not API_KEY:
-        await message.reply_text("❌ GEMINI_API_KEY is missing in Railway Variables. Free-only mode does not use paid providers.")
+        await message.reply_text("❌ OPENAI_API_KEY is missing in Railway Variables.")
         return
     try:
         answer = await _ask_ai(message.chat.id, "Reply with exactly: AI TEST OK")
         _credits_exhausted = False
         _auth_failed = False
         await message.reply_text(
-            f"✅ Gemini API connection works (free-only mode).\n\n"
+            f"✅ OpenAI Chat API connection works.\n\n"
             f"Model: {MODEL}\n"
             f"AI response: {answer[:1000]}"
         )

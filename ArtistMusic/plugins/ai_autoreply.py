@@ -19,7 +19,6 @@ from pyrogram import filters, types
 from pyrogram.enums import ChatType
 
 from ArtistMusic import app, config
-from ArtistMusic.plugins.ai_image_studio import handle_natural_image_request
 
 log = logging.getLogger("ArtistMusic.ai_autoreply")
 
@@ -420,11 +419,6 @@ async def ai_auto_reply(_, message: types.Message):
             return
 
     if not text:
-        return
-
-    # Handle explicit natural-language image requests before Gemini chat.
-    # Returning here prevents Navya from replying with chat text instead of an image.
-    if await handle_natural_image_request(message, text):
         return
 
     chat_id = message.chat.id

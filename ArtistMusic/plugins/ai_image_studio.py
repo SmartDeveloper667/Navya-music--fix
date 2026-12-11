@@ -74,6 +74,53 @@ async def _send_generated(message, prompt):
         )
 
 
+def _natural_image_prompt(text):
+    """Build a safe, readable image prompt from a casual Hindi/Hinglish request."""
+    lower = text.lower()
+    name = "SMART BOY"
+    import re
+    match = re.search(r'\\b(?:naam|name)\\s+(?:ka|ki|ke)?\\s*([a-z][a-z0-9 _-]{1,24})', text, re.I)
+    if match:
+        candidate = re.split(r'\\b(?:ka|ki|ke|dp|photo|image|wali|wala)\\b', match.group(1), flags=re.I)[0].strip(" _-")
+        if candidate and len(candidate) <= 24:
+            name = candidate.upper()
+
+    if any(word in lower for word in ("gaming", "gamer", "esports", "game")):
+        style = "bold 3D gaming profile picture, dramatic neon lighting, premium esports atmosphere"
+    elif any(word in lower for word in ("romantic", "love", "pyaar", "❤️", "💕")):
+        style = "romantic premium profile picture, soft glowing hearts, elegant pink and purple lighting, beautiful floral accents"
+    elif any(word in lower for word in ("3d", "three dimensional")):
+        style = "premium glossy 3D typography, cinematic lighting, rich depth and elegant effects"
+    else:
+        style = "stylish premium profile picture, cinematic lighting, elegant decorative details, polished modern design"
+
+    return (
+        f'Create a beautiful square Telegram profile picture (DP) featuring the exact name "{name}" '
+        f'as the main readable centerpiece. Style: {style}. Add tasteful heart, butterfly and flower '
+        'details where they fit. Keep the spelling exactly as provided, make the lettering large, '
+        'centered and high contrast, with a clean composition suitable for a profile avatar. '
+        'Do not add any other words, watermark, or logo.'
+    )
+
+
+def is_natural_image_request(text):
+    """Recognize explicit casual requests to create an image, not ordinary chat."""
+    lower = (text or "").lower()
+    image_words = ("image", "photo", "picture", "dp", "profile pic", "profile picture",
+                   "tasveer", "तस्वीर", "फोटो", "इमेज", "डीपी")
+    create_words = ("bana", "banao", "bana do", "banado", "create", "generate",
+                    "design", "draw", "bhejo", "send", "ke sath", "के साथ", "बना दो", "बनाओ")
+    return any(word in lower for word in image_words) and any(word in lower for word in create_words)
+
+
+async def handle_natural_image_request(message, text):
+    """Generate an image for a detected natural-language request."""
+    if not is_natural_image_request(text):
+        return False
+    await _send_generated(message, _natural_image_prompt(text))
+    return True
+
+
 @app.on_message(filters.command(["imagine", "image"]) & filters.private)
 async def navya_imagine(_, message: types.Message):
     if not message.from_user:

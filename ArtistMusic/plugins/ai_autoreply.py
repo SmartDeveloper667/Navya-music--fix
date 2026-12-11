@@ -39,7 +39,7 @@ API_KEY = (
     if AI_PROVIDER == "mistral"
     else os.getenv("OPENROUTER_API_KEY", "").strip()
 )
-# Accept either a raw OpenRouter key or a value copied with the Bearer prefix.
+# Accept either a raw provider key or a value copied with the Bearer prefix.
 if API_KEY.lower().startswith("bearer "):
     API_KEY = API_KEY[7:].strip()
 DB_PATH = Path(os.getenv("AI_AUTOREPLY_DB", "ai_autoreply.sqlite3"))
@@ -424,7 +424,7 @@ async def ai_autoreply_test(_, message: types.Message):
         _credits_exhausted = False
         _auth_failed = False
         await message.reply_text(
-            "✅ OpenRouter API connection works.\n\n"
+            f"✅ {AI_PROVIDER.title()} API connection works.\n\n"
             f"Model: {MODEL}\n"
             f"AI response: {answer[:1000]}"
         )
@@ -439,7 +439,7 @@ async def ai_autoreply_test(_, message: types.Message):
 
 if not API_KEY:
     log.warning(
-        "AI auto-reply plugin loaded but is inactive: set MISTRAL_API_KEY (or OPENROUTER_API_KEY when AI_PROVIDER=openrouter) in Railway Variables."
+        "AI auto-reply plugin loaded but is inactive: set the API key for the selected provider in Railway Variables."
     )
 else:
     log.info(

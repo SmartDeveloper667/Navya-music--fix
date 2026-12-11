@@ -139,7 +139,7 @@ async def _ask_ai(chat_id, prompt, sender_id=None, is_owner=False, sender_name=N
     messages.append({"role": "user", "content": prompt[:3000]})
 
     timeout = aiohttp.ClientTimeout(total=60, connect=10)
-    system_text = "\\n\\n".join(
+    system_text = "\n\n".join(
         item["content"] for item in messages if item.get("role") == "system"
     )
     conversation = [
@@ -174,7 +174,7 @@ async def _ask_ai(chat_id, prompt, sender_id=None, is_owner=False, sender_name=N
         for part in output_item.get("content", []):
             if isinstance(part, dict) and part.get("type") == "output_text":
                 answer_parts.append(part.get("text", ""))
-    answer = "\\n".join(part for part in answer_parts if isinstance(part, str))
+    answer = "\n".join(part for part in answer_parts if isinstance(part, str))
 
     if not isinstance(answer, str) or not answer.strip():
         prompt_feedback = data.get("promptFeedback") or {}

@@ -734,6 +734,8 @@ class YouTube:
                 # Metadata extraction can fail for a valid YouTube URL even
                 # when the configured SMART-MUSIC-API can still stream it.
                 # Keep the video ID and let get_play_source() try the API.
+                if not video_id or not canonical_url:
+                    return None
                 logger.warning(
                     f"⚠️ Direct YouTube metadata lookup failed for {video_id}: "
                     f"{type(e).__name__}: {e}; trying API playback fallback"

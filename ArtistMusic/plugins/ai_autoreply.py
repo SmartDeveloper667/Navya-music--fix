@@ -22,23 +22,25 @@ from ArtistMusic import app, config
 
 log = logging.getLogger("ArtistMusic.ai_autoreply")
 
-AI_PROVIDER = os.getenv("AI_PROVIDER", "mistral" if os.getenv("MISTRAL_API_KEY") else "openrouter").strip().lower()
-if AI_PROVIDER not in ("mistral", "openrouter"):
-    AI_PROVIDER = "mistral" if os.getenv("MISTRAL_API_KEY") else "openrouter"
-API_URL = (
-    "https://api.mistral.ai/v1/chat/completions"
-    if AI_PROVIDER == "mistral"
-    else "https://openrouter.ai/api/v1/chat/completions"
-)
-MODEL = os.getenv(
-    "MISTRAL_MODEL" if AI_PROVIDER == "mistral" else "OPENROUTER_MODEL",
-    "mistral-small-latest" if AI_PROVIDER == "mistral" else "openrouter/auto",
-)
-API_KEY = (
-    os.getenv("MISTRAL_API_KEY", "").strip()
-    if AI_PROVIDER == "mistral"
-    else os.getenv("OPENROUTER_API_KEY", "").strip()
-)
+AI_PROVIDER = os.getenv(
+    "AI_PROVIDER",
+    "gemini" if os.getenv("GEMINI_API_KEY") else ("mistral" if os.getenv("MISTRAL_API_KEY") else "openrouter"),
+).strip().lower()
+if AI_PROVIDER not in ("gemini", "mistral", "openrouter"):
+    AI_PROVIDER = "gemini" if os.getenv("GEMINI_API_KEY") else ("mistral" if os.getenv("MISTRAL_API_KEY") else "openrouter")
+
+if AI_PROVIDER == "gemini":
+    API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+elif AI_PROVIDER == "mistral":
+    API_URL = "https://api.mistral.ai/v1/chat/completions"
+    MODEL = os.getenv("MISTRAL_MODEL", "mistral-small-latest")
+    API_KEY = os.getenv("MISTRAL_API_KEY", "").strip()
+else:
+    API_URL = "https://openrouter.ai/api/v1/chat/completions"
+    MODEL = os.getenv("OPENROUTER_MODEL", "openrouter/auto")
+    API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
 # Accept either a raw provider key or a value copied with the Bearer prefix.
 if API_KEY.lower().startswith("bearer "):
     API_KEY = API_KEY[7:].strip()
@@ -132,37 +134,76 @@ async def _ask_ai(chat_id, prompt):
     messages.append({"role": "user", "content": prompt[:3000]})
 
     timeout = aiohttp.ClientTimeout(total=45, connect=10)
-    headers = {
-        "Authorization": f"Bearer {API_KEY}",
-        "Content-Type": "application/json",
-    }
-    if AI_PROVIDER == "openrouter":
-        headers["HTTP-Referer"] = "https://github.com/SmartDeveloper667/Navya-music--fix"
-        headers["X-Title"] = "Navya Music AI Auto Reply"
-    payload = {
-        "model": MODEL,
-        "messages": messages,
-        "max_tokens": MAX_TOKENS,
-        "temperature": 0.7,
-    }
+    if AI_PROVIDER == "gemini":
+        headers = {"x-goog-api-key": API_KEY, "Content-Type": "application/json"}
+        system_text = "\\n\\n".join(
+            item["content"] for item in messages if item.get("role") == "system"
+        )
+        contents = [
+            {
+                "role": "model" if item.get("role") == "assistant" else "user",
+                "parts": [{"text": item.get("content", "")}],
+            }
+            for item in messages if item.get("role") in ("user", "assistant")
+        ]
+        payload = {
+            "systemInstruction": {"parts": [{"text": system_text}]},
+            "contents": contents,
+            "generationConfig": {
+                "maxOutputTokens": MAX_TOKENS,
+                "temperature": 0.7,
+            },
+        }
+        request_url = API_URL.format(model=MODEL)
+    else:
+        headers = {
+            "Authorization": f"Bearer {API_KEY}",
+            "Content-Type": "application/json",
+        }
+        if AI_PROVIDER == "openrouter":
+            headers["HTTP-Referer"] = "https://github.com/SmartDeveloper667/Navya-music--fix"
+            headers["X-Title"] = "Navya Music AI Auto Reply"
+        payload = {
+            "model": MODEL,
+            "messages": messages,
+            "max_tokens": MAX_TOKENS,
+            "temperature": 0.7,
+        }
+        request_url = API_URL
 
     async with aiohttp.ClientSession(timeout=timeout) as session:
-        async with session.post(API_URL, headers=headers, json=payload) as response:
+        async with session.post(request_url, headers=headers, json=payload) as response:
             data = await response.json(content_type=None)
             if not isinstance(data, dict):
                 raise RuntimeError("AI provider returned an invalid response")
             if response.status != 200:
                 error_data = data.get("error") or {}
                 if isinstance(error_data, dict):
-                    detail = error_data.get("message") or data.get("detail") or data.get("message") or "AI provider error"
+                    detail = error_data.get("message") or error_data.get("status") or data.get("detail") or data.get("message") or "AI provider error"
                 else:
                     detail = error_data or data.get("detail") or data.get("message") or "AI provider error"
                 raise RuntimeError(f"{AI_PROVIDER.title()} HTTP {response.status}: {str(detail)[:180]}")
-    choices = data.get("choices") or []
-    first = choices[0] if choices and isinstance(choices[0], dict) else {}
-    message_data = first.get("message") or {}
-    answer = message_data.get("content", "") if isinstance(message_data, dict) else ""
+
+    if AI_PROVIDER == "gemini":
+        candidates = data.get("candidates") or []
+        first = candidates[0] if candidates and isinstance(candidates[0], dict) else {}
+        content_data = first.get("content") or {}
+        parts = content_data.get("parts") or []
+        answer = "\\n".join(
+            part.get("text", "") for part in parts
+            if isinstance(part, dict) and isinstance(part.get("text"), str)
+        )
+    else:
+        choices = data.get("choices") or []
+        first = choices[0] if choices and isinstance(choices[0], dict) else {}
+        message_data = first.get("message") or {}
+        answer = message_data.get("content", "") if isinstance(message_data, dict) else ""
+
     if not isinstance(answer, str) or not answer.strip():
+        prompt_feedback = data.get("promptFeedback") or {}
+        block_reason = prompt_feedback.get("blockReason") if isinstance(prompt_feedback, dict) else None
+        if block_reason:
+            raise RuntimeError(f"Gemini blocked the prompt: {block_reason}")
         raise RuntimeError("AI provider returned an empty response")
     return answer.strip()[:4000]
 
@@ -420,7 +461,7 @@ async def ai_autoreply_test(_, message: types.Message):
     """Owner-only direct provider test with a readable diagnostic."""
     global _credits_exhausted, _auth_failed
     if not API_KEY:
-        await message.reply_text(f"❌ {'MISTRAL_API_KEY' if AI_PROVIDER == 'mistral' else 'OPENROUTER_API_KEY'} is missing in Railway Variables.")
+        await message.reply_text(f"❌ {{'GEMINI_API_KEY' if AI_PROVIDER == 'gemini' else ('MISTRAL_API_KEY' if AI_PROVIDER == 'mistral' else 'OPENROUTER_API_KEY')}} is missing in Railway Variables.")
         return
     try:
         answer = await _ask_ai(message.chat.id, "Reply with exactly: AI TEST OK")

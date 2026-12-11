@@ -22,26 +22,12 @@ from ArtistMusic import app, config
 
 log = logging.getLogger("ArtistMusic.ai_autoreply")
 
-AI_PROVIDER = os.getenv(
-    "AI_PROVIDER",
-    "gemini" if os.getenv("GEMINI_API_KEY") else ("mistral" if os.getenv("MISTRAL_API_KEY") else "openrouter"),
-).strip().lower()
-if AI_PROVIDER not in ("gemini", "mistral", "openrouter"):
-    AI_PROVIDER = "gemini" if os.getenv("GEMINI_API_KEY") else ("mistral" if os.getenv("MISTRAL_API_KEY") else "openrouter")
-
-if AI_PROVIDER == "gemini":
-    API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-    API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-elif AI_PROVIDER == "mistral":
-    API_URL = "https://api.mistral.ai/v1/chat/completions"
-    MODEL = os.getenv("MISTRAL_MODEL", "mistral-small-latest")
-    API_KEY = os.getenv("MISTRAL_API_KEY", "").strip()
-else:
-    API_URL = "https://openrouter.ai/api/v1/chat/completions"
-    MODEL = os.getenv("OPENROUTER_MODEL", "openrouter/auto")
-    API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
-# Accept either a raw provider key or a value copied with the Bearer prefix.
+# FREE-ONLY MODE: use Gemini API only; never auto-fallback to Mistral/OpenRouter.
+# Keep this key on an eligible free-tier Google AI Studio project.
+AI_PROVIDER = "gemini"
+API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 if API_KEY.lower().startswith("bearer "):
     API_KEY = API_KEY[7:].strip()
 DB_PATH = Path(os.getenv("AI_AUTOREPLY_DB", "ai_autoreply.sqlite3"))
@@ -52,8 +38,8 @@ ENABLED = os.getenv("AI_AUTOREPLY_ENABLED", "true").lower() in ("1", "true", "ye
 
 _locks = {}
 _recent_sticker_replies = {}
-# Stop repeated paid-provider requests after an insufficient-credit response.
-# The owner can run /aitest after adding credits to recheck the provider.
+# Stop repeated requests after quota, billing-tier, or authentication errors.
+# Free-only mode never falls back to a paid provider.
 _credits_exhausted = False
 _auth_failed = False
 
@@ -201,7 +187,7 @@ async def _ask_ai(chat_id, prompt, sender_id=None, is_owner=False, sender_name=N
                     detail = error_data.get("message") or error_data.get("status") or data.get("detail") or data.get("message") or "AI provider error"
                 else:
                     detail = error_data or data.get("detail") or data.get("message") or "AI provider error"
-                raise RuntimeError(f"{AI_PROVIDER.title()} HTTP {response.status}: {str(detail)[:180]}")
+                raise RuntimeError(f"Gemini free-tier HTTP {response.status}: {str(detail)[:180]}")
 
     if AI_PROVIDER == "gemini":
         candidates = data.get("candidates") or []
@@ -456,12 +442,12 @@ async def ai_auto_reply(_, message: types.Message):
             _save(history_key, "assistant", answer)
             await _send_reply_with_premium_emoji(message, answer)
         except Exception as exc:
-            if f"{AI_PROVIDER.title()} HTTP 402" in str(exc):
+            if "Gemini free-tier HTTP 429" in str(exc) or "Gemini free-tier HTTP 402" in str(exc):
                 _credits_exhausted = True
-                log.warning("AI auto-reply paused: %s credits are insufficient. Check provider billing, then run /aitest.", AI_PROVIDER)
+                log.warning("AI auto-reply paused: free-tier quota/allowance unavailable. No paid fallback was attempted.", AI_PROVIDER)
             elif f"{AI_PROVIDER.title()} HTTP 401" in str(exc):
                 _auth_failed = True
-                log.warning("AI auto-reply paused: %s rejected authentication. Check the matching Railway API key variable; then run /aitest.", AI_PROVIDER)
+                log.warning("AI auto-reply paused: Gemini rejected the key or project free-tier access. Check GEMINI_API_KEY and free-tier eligibility.", AI_PROVIDER)
             else:
                 log.warning("AI auto-reply failed in chat %s: %s", chat_id, exc)
 
@@ -489,14 +475,14 @@ async def ai_autoreply_test(_, message: types.Message):
     """Owner-only direct provider test with a readable diagnostic."""
     global _credits_exhausted, _auth_failed
     if not API_KEY:
-        await message.reply_text(f"❌ {'GEMINI_API_KEY' if AI_PROVIDER == 'gemini' else ('MISTRAL_API_KEY' if AI_PROVIDER == 'mistral' else 'OPENROUTER_API_KEY')} is missing in Railway Variables.")
+        await message.reply_text("❌ GEMINI_API_KEY is missing in Railway Variables. Free-only mode does not use paid providers.")
         return
     try:
         answer = await _ask_ai(message.chat.id, "Reply with exactly: AI TEST OK")
         _credits_exhausted = False
         _auth_failed = False
         await message.reply_text(
-            f"✅ {AI_PROVIDER.title()} API connection works.\n\n"
+            f"✅ Gemini API connection works (free-only mode).\n\n"
             f"Model: {MODEL}\n"
             f"AI response: {answer[:1000]}"
         )

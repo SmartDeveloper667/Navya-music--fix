@@ -1,12 +1,15 @@
 # NAVYA AI IMAGE STUDIO - FREE TIER ONLY
 # Cloudflare Workers AI FLUX.1 schnell. No paid-provider fallback.
 
+import asyncio
 import base64
 import logging
 import os
+import re
 from io import BytesIO
 
 import aiohttp
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 from pyrogram import filters, types
 
 from ArtistMusic import app
@@ -75,6 +78,120 @@ async def _send_generated(message, prompt):
 
 
 
+def _find_overlay_font():
+    """Find a readable system font; use Pillow's built-in font as a final fallback."""
+    roots = ("/usr/share/fonts", "/usr/local/share/fonts")
+    preferred = ("DejaVuSans-Bold.ttf", "NotoSansDevanagari-Bold.ttf",
+                 "NotoSans-Bold.ttf", "LiberationSans-Bold.ttf")
+    found = []
+    for root in roots:
+        if not os.path.isdir(root):
+            continue
+        for current, _, files in os.walk(root):
+            for filename in files:
+                if filename in preferred:
+                    found.append(os.path.join(current, filename))
+    for filename in preferred:
+        for path in found:
+            if os.path.basename(path) == filename:
+                return path
+    return None
+
+
+def _render_name_overlay(raw, name):
+    """Render a clean, high-contrast name banner locally with Pillow (no AI/API call)."""
+    name = " ".join((name or "").split()).strip()
+    if not name or len(name) > 40:
+        raise ValueError("Naam 1 se 40 characters ke beech hona chahiye.")
+    with Image.open(BytesIO(raw)) as source:
+        image = ImageOps.exif_transpose(source).convert("RGB")
+    image.thumbnail((1800, 1800), Image.Resampling.LANCZOS)
+    width, height = image.size
+    draw = ImageDraw.Draw(image, "RGBA")
+    font_path = _find_overlay_font()
+    max_width = int(width * 0.88)
+    font_size = max(22, int(min(width, height) * 0.085))
+    while font_size >= 16:
+        try:
+            font = ImageFont.truetype(font_path, font_size) if font_path else ImageFont.load_default()
+        except OSError:
+            font = ImageFont.load_default()
+        box = draw.textbbox((0, 0), name, font=font, stroke_width=max(1, font_size // 18))
+        if box[2] - box[0] <= max_width:
+            break
+        font_size -= 2
+
+    text_width = box[2] - box[0]
+    text_height = box[3] - box[1]
+    pad_x = max(18, int(width * 0.045))
+    pad_y = max(12, int(height * 0.025))
+    banner_h = text_height + pad_y * 2
+    left = max(8, (width - min(width - 16, text_width + pad_x * 2)) // 2)
+    right = min(width - 8, left + text_width + pad_x * 2)
+    top = max(8, height - banner_h - int(height * 0.07))
+    bottom = min(height - 8, top + banner_h)
+
+    # Subtle dark glass banner and warm gold outline.
+    draw.rounded_rectangle(
+        (left, top, right, bottom),
+        radius=max(12, int(font_size * 0.35)),
+        fill=(8, 12, 24, 190),
+        outline=(255, 205, 92, 235),
+        width=max(2, int(width * 0.003)),
+    )
+    x = (width - text_width) // 2 - box[0]
+    y = top + pad_y - box[1]
+    draw.text(
+        (x + 2, y + 3), name, font=font, fill=(0, 0, 0, 210),
+        stroke_width=max(1, font_size // 18), stroke_fill=(0, 0, 0, 220),
+    )
+    draw.text(
+        (x, y), name, font=font, fill=(255, 224, 145, 255),
+        stroke_width=max(1, font_size // 24), stroke_fill=(35, 24, 18, 255),
+    )
+    output = BytesIO()
+    image.save(output, format="JPEG", quality=94, optimize=True)
+    output.seek(0)
+    output.name = "navya_name_edit.jpg"
+    return output
+
+
+async def _edit_photo_with_name(message, photo_message, name):
+    """Add a name to a replied-to photo without calling any paid or external API."""
+    status = await message.reply_text("✨ Navya photo par naam likh rahi hai...")
+    try:
+        media = await app.download_media(photo_message, in_memory=True)
+        if media is None:
+            raise RuntimeError("Photo download nahi ho payi.")
+        raw = media.getvalue() if hasattr(media, "getvalue") else bytes(media)
+        edited = await asyncio.to_thread(_render_name_overlay, raw, name)
+        await message.reply_photo(
+            photo=edited,
+            caption=f"✨ Edited by Navya\n✍️ {name}\n\nFree local editing — no paid API.",
+        )
+        await status.delete()
+    except Exception as exc:
+        log.warning("Local photo name overlay failed: %s", str(exc)[:180])
+        await status.edit_text(f"❌ Photo edit nahi ho payi: {str(exc)[:180]}")
+
+
+def _caption_name_request(caption):
+    """Extract explicit name-overlay requests from a photo caption."""
+    text = (caption or "").strip()
+    patterns = (
+        r"^(?:name|naam)\s*[:=-]\s*(.+)$",
+        r"^(?:is\s+photo\s+par|photo\s+par|ispe)\s+(?:naam|name)\s+(?:likh(?:o| do)|add\s+kar(?:o| do))\s*[:=-]?\s*(.+)$",
+        r"^(?:naam|name)\s+(?:likh(?:o| do)|add\s+kar(?:o| do))\s*[:=-]?\s*(.+)$",
+    )
+    for pattern in patterns:
+        match = re.match(pattern, text, re.I)
+        if match:
+            name = match.group(1).strip().strip("\"'")
+            return name[:40] if name else None
+    return None
+
+
+
 async def handle_photo_request(message, prompt=""):
     """Understand a Telegram photo with Gemini's eligible free-tier vision model."""
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
@@ -121,8 +238,13 @@ async def handle_photo_request(message, prompt=""):
 
 @app.on_message(filters.photo & filters.private, group=89)
 async def navya_photo_understanding(_, message: types.Message):
-    if message.from_user and not message.from_user.is_bot:
-        await handle_photo_request(message, message.caption or "")
+    if not message.from_user or message.from_user.is_bot:
+        return
+    name = _caption_name_request(message.caption or "")
+    if name:
+        await _edit_photo_with_name(message, message, name)
+        return
+    await handle_photo_request(message, message.caption or "")
 
 
 def _natural_image_prompt(text):
@@ -185,10 +307,15 @@ async def navya_imagine(_, message: types.Message):
     await _send_generated(message, prompt)
 
 
-@app.on_message(filters.command(["edit"]) & filters.private)
+@app.on_message(filters.command(["edit", "name"]) & filters.private)
 async def navya_edit_image(_, message: types.Message):
-    await message.reply_text(
-        "Photo editing abhi free model mein enabled nahi hai. "
-        "Filhaal /imagine se nayi AI image bana sakte ho. "
-        "Koi paid service use nahi hogi."
-    )
+    if not message.reply_to_message or not message.reply_to_message.photo:
+        return await message.reply_text(
+            "📸 Pehle photo par reply karo, phir likho:\n"
+            "/edit SMART BOY\n\n"
+            "Navya photo par stylish naam likhkar edited photo bhej degi."
+        )
+    name = " ".join(message.command[1:]).strip()
+    if not name:
+        return await message.reply_text("Naam likho: /edit SMART BOY")
+    await _edit_photo_with_name(message, message.reply_to_message, name)

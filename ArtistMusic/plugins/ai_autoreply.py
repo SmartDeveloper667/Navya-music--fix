@@ -136,7 +136,7 @@ async def _ask_ai(chat_id, prompt):
     timeout = aiohttp.ClientTimeout(total=45, connect=10)
     if AI_PROVIDER == "gemini":
         headers = {"x-goog-api-key": API_KEY, "Content-Type": "application/json"}
-        system_text = "\\n\\n".join(
+        system_text = "\n\n".join(
             item["content"] for item in messages if item.get("role") == "system"
         )
         contents = [
@@ -189,7 +189,7 @@ async def _ask_ai(chat_id, prompt):
         first = candidates[0] if candidates and isinstance(candidates[0], dict) else {}
         content_data = first.get("content") or {}
         parts = content_data.get("parts") or []
-        answer = "\\n".join(
+        answer = "\n".join(
             part.get("text", "") for part in parts
             if isinstance(part, dict) and isinstance(part.get("text"), str)
         )

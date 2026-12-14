@@ -8,7 +8,7 @@
 # Type         : API Based Telegram Music Bot
 #
 # Owner        : @elevenyts
-# Channel      : https://t.me/GIRLS_BOYS_DP_STYLISH
+# Channel      : https://t.me/artistbots
 # GitHub       : https://github.com/elevenyts/ArtistMusic
 #
 # Unauthorized copying, modification, or redistribution
@@ -124,8 +124,8 @@ class Config:
         self.SESSION3: str = getenv("STRING_SESSION3", "")
 
         # Support Links
-        self.SUPPORT_CHANNEL: str = getenv("SUPPORT_CHANNEL", "https://t.me/GIRLS_BOYS_DP_STYLISH")
-        self.SUPPORT_CHAT: str = getenv("SUPPORT_CHAT", "https://t.me/SMART_MUSIC_SUPPORT")
+        self.SUPPORT_CHANNEL: str = getenv("SUPPORT_CHANNEL", "https://t.me/artistbots")
+        self.SUPPORT_CHAT: str = getenv("SUPPORT_CHAT", "https://t.me/Elevenytschats")
 
         # Excluded Chats
         self.EXCLUDED_CHATS: List[int] = self._parse_excluded_chats()

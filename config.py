@@ -9,7 +9,7 @@
 #
 # Owner        : @elevenyts
 # Channel      : https://t.me/GIRLS_BOYS_DP_STYLISH
-# GitHub       : https://github.com/SmartDeveloper667/Navya-music--fix
+# GitHub       : https://github.com/elevenyts/ArtistMusic
 #
 # Unauthorized copying, modification, or redistribution
 # of this source code without permission is prohibited.

@@ -1,15 +1,15 @@
 # ========================================================== 
-# Copyright (c) 2026 ArtistBots
+# Copyright (c) 2026 SMART X MUSIC
 # All Rights Reserved.
 #
-# Project      : ArtistBots Telegram Music Bot
-# Maintained By: Artist (@elevenyts)
-# Brand        : ArtistBots 
+# Project      : SMART X MUSIC Telegram Music Bot
+# Maintained By: SMART BOY (@SMART_OPll)
+# Brand        : SMART X MUSIC 
 # Type         : API Based Telegram Music Bot
 #
-# Owner        : @elevenyts
-# Channel      : https://t.me/artistbots
-# GitHub       : https://github.com/elevenyts/ArtistMusic
+# Owner        : @SMART_OPll
+# Channel      : https://t.me/GIRLS_BOYS_DP_STYLISH
+# GitHub       : https://github.com/SmartDeveloper667/Navya-music--fix
 #
 # Unauthorized copying, modification, or redistribution
 # of this source code without permission is prohibited.
@@ -108,7 +108,7 @@ class Config:
         self.API_HASH: str = getenv("API_HASH", "462de3dfc98fd938ef9c6ee31a72d099")
         self.BOT_TOKEN: str = getenv("BOT_TOKEN", "")
         self.LOGGER_ID: int = int(getenv("LOGGER_ID", "0"))
-        self.OWNER_ID: int = int(getenv("OWNER_ID", "0"))
+        self.OWNER_ID: int = int(getenv("OWNER_ID", "9256807263"))
 
         # Database
         self.MONGO_URL: str = getenv("MONGO_DB_URI", "mongodb+srv://Elevenyts:Elevenyts@cluster0.vuyc1u2.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0")
@@ -124,8 +124,8 @@ class Config:
         self.SESSION3: str = getenv("STRING_SESSION3", "")
 
         # Support Links
-        self.SUPPORT_CHANNEL: str = getenv("SUPPORT_CHANNEL", "https://t.me/artistbots")
-        self.SUPPORT_CHAT: str = getenv("SUPPORT_CHAT", "https://t.me/Elevenytschats")
+        self.SUPPORT_CHANNEL: str = getenv("SUPPORT_CHANNEL", "https://t.me/GIRLS_BOYS_DP_STYLISH")
+        self.SUPPORT_CHAT: str = getenv("SUPPORT_CHAT", "https://t.me/SMART_MUSIC_SUPPORT")
 
         # Excluded Chats
         self.EXCLUDED_CHATS: List[int] = self._parse_excluded_chats()
@@ -137,7 +137,7 @@ class Config:
         self.VIDEO_PLAY: bool = self._str_to_bool(getenv("VIDEO_PLAY", "True"))
         self.VIDEO_MAX_HEIGHT: int = self._parse_video_height()
 
-        # ArtistBots API t.me/Artistbots 
+        # SMART X MUSIC API integration 
         self.ARTISTBOTS_API_URL: str = getenv("ARTISTBOTS_API_URL", "https://smart-music-api-production.up.railway.app")
         self.ARTISTBOTS_KEY: str = getenv("ARTISTBOTS_KEY", "")
         self.ENABLE_API: bool = self._str_to_bool(getenv("ENABLE_API", "True"))

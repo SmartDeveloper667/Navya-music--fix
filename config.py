@@ -8,7 +8,7 @@
 # Type         : API Based Telegram Music Bot
 #
 # Owner        : @elevenyts
-# Channel      : https://t.me/artistbots
+# Channel      : https://t.me/GIRLS_BOYS_DP_STYLISH
 # GitHub       : https://github.com/SmartDeveloper667/Navya-music--fix
 #
 # Unauthorized copying, modification, or redistribution

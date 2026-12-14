@@ -2,7 +2,7 @@
 # Copyright (c) 2026 ArtistBots
 # Maintained By : SMART BOY (@SMART_OPll)
 # Brand         : SMART X MUSIC
-# Channel : https://t.me/artistbots
+# Channel : https://t.me/GIRLS_BOYS_DP_STYLISH
 # ==========================================================
 from pathlib import Path
 

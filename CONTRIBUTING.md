@@ -11,7 +11,7 @@ Made by **Artist** · [@elevenyts](https://github.com/elevenyts) · [ArtistBots]
 
 ## Ways to help
 
-- 🐛 **Report bugs** — open an [issue](https://github.com/SmartDeveloper667/Navya-music--fix/issues) with logs and steps to reproduce
+- 🐛 **Report bugs** — open an [issue](https://github.com/elevenyts/ArtistMusic/issues) with logs and steps to reproduce
 - 💡 **Suggest features** — explain the problem first, then your idea
 - 🌐 **Translate** — add or improve a language in `ArtistMusic/locales/`
 - 🧩 **Send code** — fix a bug, add a plugin, improve docs
@@ -180,6 +180,6 @@ Original upstream attribution and license notices for **Artist / ArtistBots** mu
 <div align="center">
 
 Made with ❤️ by **Artist** · Powered by **ArtistBots**
-[GitHub](https://github.com/SmartDeveloper667/Navya-music--fix) · [Channel](https://t.me/artistbots) · [Support](https://t.me/Elevenytschats)
+[GitHub](https://github.com/elevenyts) · [Channel](https://t.me/Artistbots) · [Support](https://t.me/Elevenytschats)
 
 </div>

@@ -17,9 +17,41 @@
 from os import getenv
 
 from pyrogram import enums, errors, filters, types
+from pyrogram.enums import ChatMemberStatus
+from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from ArtistMusic import app, config, db, lang
 from ArtistMusic.helpers import buttons, utils
+
+
+# Backup-group membership is checked directly inside /start as a reliable
+# fallback to the global message gate.
+BACKUP_CHAT_ID = -1003311287403
+BACKUP_INVITE_LINK = "https://t.me/+VpPYIq8Fvwg5MGQ0"
+
+
+async def _backup_membership_ok(user_id: int) -> bool:
+    try:
+        member = await app.get_chat_member(BACKUP_CHAT_ID, user_id)
+        status = member.status
+        if status in (ChatMemberStatus.LEFT, ChatMemberStatus.BANNED):
+            return False
+        if status == ChatMemberStatus.RESTRICTED:
+            return bool(getattr(member, "is_member", False))
+        return True
+    except Exception as exc:
+        # Do not silently allow access if Telegram cannot verify membership.
+        app.logger.warning("Backup membership verification failed: %s", exc)
+        return False
+
+
+def _backup_join_markup():
+    return InlineKeyboardMarkup(
+        [
+            [InlineKeyboardButton("➕ JOIN BACKUP GROUP", url=BACKUP_INVITE_LINK)],
+            [InlineKeyboardButton("✅ VERIFY", callback_data="backup_verify")],
+        ]
+    )
 
 
 @app.on_message(filters.command(["help"]) & filters.private & ~app.bl_users)
@@ -60,6 +92,15 @@ async def start(_, message: types.Message):
 
     if not message.from_user:
         return
+
+    if not await _backup_membership_ok(message.from_user.id):
+        return await message.reply_text(
+            "🔒 **BACKUP JOIN REQUIRED**\\n\\n"
+            "Navya Music Bot use karne ke liye pehle backup group join karein. "
+            "Join karne ke baad VERIFY dabayein.",
+            reply_markup=_backup_join_markup(),
+            disable_web_page_preview=True,
+        )
 
     if message.from_user.id in app.bl_users and message.from_user.id not in db.notified:
         return await message.reply_text(message.lang["bl_user_notify"])

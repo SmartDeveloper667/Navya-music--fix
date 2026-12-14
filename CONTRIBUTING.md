@@ -3,7 +3,7 @@
 # 🤝 Contributing to ArtistMusic
 
 Thanks for helping make **ArtistMusic** better!
-Made by **Artist** · [@elevenyts](https://github.com/elevenyts) · [ArtistBots](https://t.me/Artistbots)
+Made by **Artist** · [@elevenyts](https://t.me/elevenyts) · [ArtistBots](https://t.me/Artistbots)
 
 </div>
 
@@ -17,7 +17,7 @@ Made by **Artist** · [@elevenyts](https://github.com/elevenyts) · [ArtistBots]
 - 🧩 **Send code** — fix a bug, add a plugin, improve docs
 - 🔐 **Found a security problem?** Do **not** open an issue — read [SECURITY.md](SECURITY.md)
 
-For quick questions, ask in the support group: [SMART MUSIC SUPPORT](https://t.me/Elevenytschats).
+For quick questions, ask in the support group: [Artist Support](https://t.me/Elevenytschats).
 
 ---
 
@@ -35,7 +35,7 @@ For quick questions, ask in the support group: [SMART MUSIC SUPPORT](https://t.m
 
 ```bash
 # 1. Fork the repo on GitHub, then clone your fork
-git clone https://github.com/SmartDeveloper667/Navya-music--fix
+git clone https://github.com/elevenyts/ArtistMusic
 cd ArtistMusic
 
 # 2. Create a virtual environment
@@ -180,6 +180,6 @@ Original upstream attribution and license notices for **Artist / ArtistBots** mu
 <div align="center">
 
 Made with ❤️ by **Artist** · Powered by **ArtistBots**
-[GitHub](https://github.com/elevenyts) · [Channel](https://t.me/Artistbots) · [Support](https://t.me/Elevenytschats)
+[GitHub](https://t.me/elevenyts) · [Channel](https://t.me/Artistbots) · [Support](https://t.me/Elevenytschats)
 
 </div>

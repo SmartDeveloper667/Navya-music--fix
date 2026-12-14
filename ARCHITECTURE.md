@@ -2,8 +2,8 @@
 
 # 🏗️ Architecture
 
-How **SMART X MUSIC** works inside.
-Maintained by **SMART BOY** · [@SMART_OPll](https://t.me/SMART_OPll) · **SMART X MUSIC**
+How **ArtistBots** works inside.
+Maintained by **Artist** · [@elevenyts](https://t.me/SMART_OPll) · **ArtistBots**
 
 </div>
 
@@ -180,7 +180,7 @@ Independent of the music engine. Each file registers its own commands and only n
 - **Tagging** — 6 hidden emoji mentions per message; on `FloodWait` it waits, resends the **same** batch (nobody is skipped), then slows down.
 - **Welcome card / text images** — `_textimg.py` renders names with large Unicode fonts so any script displays correctly; welcome cards can be animated (needs FFmpeg).
 - **VC log** — watches voice-chat participants and posts join/leave/removed alerts, queued per chat and de-duplicated.
-- **Stickers** — `/kang` copies a whole pack, `/sticker` builds a pack from one sticker, titled `<Name> by SMART X MUSIC`.
+- **Stickers** — `/kang` copies a whole pack, `/sticker` builds a pack from one sticker, titled `<Name> by ArtistBots`.
 
 ---
 
@@ -240,7 +240,7 @@ flowchart LR
 
 <div align="center">
 
-Maintained with ❤️ by **SMART BOY** · **SMART X MUSIC**
+Maintained with ❤️ by **Artist** · **ArtistBots**
 [GitHub](https://github.com/SmartDeveloper667/Navya-music--fix) · [Channel](https://t.me/GIRLS_BOYS_DP_STYLISH) · [Support](https://t.me/SMART_MUSIC_SUPPORT)
 
 </div>

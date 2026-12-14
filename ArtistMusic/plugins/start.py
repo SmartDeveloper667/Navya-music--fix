@@ -14,6 +14,8 @@
 # of this source code without permission is prohibited.
 # ==========================================================
 
+from os import getenv
+
 from pyrogram import enums, errors, filters, types
 
 from ArtistMusic import app, config, db, lang
@@ -73,11 +75,14 @@ async def start(_, message: types.Message):
         else message.lang["start_gp"].format(app.name)
     )
     key = buttons.start_key(message.lang, private)
+    start_image = getenv(
+        "START_IMAGE", "https://PurviBox.vercel.app/1797239784988.jpg"
+    ).strip()
 
     try:
         await utils.reply(
             message,
-            photo=config.START_IMG,
+            photo=start_image,
             caption=_text,
             reply_markup=key,
             quote=not private,

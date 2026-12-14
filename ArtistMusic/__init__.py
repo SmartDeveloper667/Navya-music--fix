@@ -7,8 +7,8 @@
 # Brand         : SMART X MUSIC
 # Type         : API Based Telegram Music Bot
 # 
-# Bot          : @ArtistApibot
-# Channel      : https://t.me/artistbots
+# Bot          : @navya_x_musicbot
+# Channel      : https://t.me/GIRLS_BOYS_DP_STYLISH
 # GitHub        : https://github.com/SmartDeveloper667/Navya-music--fix
 #
 # Unauthorized copying, modification, or redistribution

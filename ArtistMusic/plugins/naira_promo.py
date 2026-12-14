@@ -1,17 +1,21 @@
 # Naira X Music promotion commands for Navya X Music.
 # This module is loaded automatically by ArtistMusic.plugins.
 
+from os import getenv
+
 from pyrogram import filters, types
 from pyrogram.enums import ButtonStyle
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
-from ArtistMusic import app, config
+from ArtistMusic import app
 
 NAIRA_BOT = "https://t.me/naira_x_music_bot"
+NAIRA_IMAGE = getenv("NAIRA_IMG", "").strip()
 PROMO_TEXT = (
-    "🎵 **NAIRA X MUSIC BOT** 🎵\n\n"
-    "✨ Music aur voice chat ka maza lijiye!\n"
-    "💖 Apne group mein Naira X Music add kijiye.\n\n"
+    "💗 **NAIRA X MUSIC BOT** 💗\n\n"
+    "🎧 Music aur voice chat ka maza lijiye!\n"
+    "💬 Naira se chatting bhi kijiye.\n"
+    "✨ Apne group mein Naira X Music add kijiye!\n\n"
     "👇 Start karne ya group mein add karne ke liye button dabayein."
 )
 
@@ -28,9 +32,15 @@ PROMO_BUTTONS = InlineKeyboardMarkup(
     & (filters.private | filters.group | filters.channel)
 )
 async def naira_promotion(_, message: types.Message):
-    """Send Naira X Music promotion when explicitly requested."""
-    await message.reply_photo(
-        photo=config.START_IMG,
-        caption=PROMO_TEXT,
-        reply_markup=PROMO_BUTTONS,
-    )
+    """Send Naira X Music promotion without the old SMART X MUSIC image."""
+    if NAIRA_IMAGE:
+        await message.reply_photo(
+            photo=NAIRA_IMAGE,
+            caption=PROMO_TEXT,
+            reply_markup=PROMO_BUTTONS,
+        )
+    else:
+        await message.reply_text(
+            PROMO_TEXT,
+            reply_markup=PROMO_BUTTONS,
+        )

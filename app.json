@@ -1,6 +1,6 @@
 {
-  "name": "SMART X MUSIC",
-  "description": "SMART X MUSIC Telegram voice chat music bot maintained by SMART BOY",
+  "name": "ArtistBots",
+  "description": "ArtistBots Telegram voice chat music bot maintained by Artist",
   "repository": "https://github.com/SmartDeveloper667/Navya-music--fix",
   "keywords": ["telegram", "music", "bot", "voice-chat"],
   "stack": "container",

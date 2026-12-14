@@ -1,6 +1,6 @@
 # ==========================================================
 # SMART AI AUTO-REPLY
-# Native Pyrogram/Kurigram plugin for Navya Music.
+# Native Pyrogram/Kurigram plugin for SMART X MUSIC.
 # The music playback modules are not modified by this plugin.
 # ==========================================================
 
@@ -20,7 +20,7 @@ from pyrogram.enums import ChatType
 
 from ArtistMusic import app, config
 
-log = logging.getLogger("ArtistMusic.ai_autoreply")
+log = logging.getLogger("SMART_X_MUSIC.ai_autoreply")
 
 # FREE-ONLY MODE: use Gemini API only; never auto-fallback to Mistral/OpenRouter.
 # Keep this key on an eligible free-tier Google AI Studio project.
@@ -167,7 +167,7 @@ async def _ask_ai(chat_id, prompt, sender_id=None, is_owner=False, sender_name=N
         }
         if AI_PROVIDER == "openrouter":
             headers["HTTP-Referer"] = "https://github.com/SmartDeveloper667/Navya-music--fix"
-            headers["X-Title"] = "Navya Music AI Auto Reply"
+            headers["X-Title"] = "SMART X MUSIC AI Auto Reply"
         payload = {
             "model": MODEL,
             "messages": messages,

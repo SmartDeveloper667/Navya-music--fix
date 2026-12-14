@@ -3,7 +3,7 @@
 # 🗂️ Project Structure
 
 Where everything lives in **ArtistBots**.
-Maintained by **Artist** · [@elevenyts](https://t.me/SMART_OPll) · **ArtistBots**
+Maintained by **Artist** · [@elevenyts](https://t.me/elevenyts) · **ArtistBots**
 
 </div>
 
@@ -151,6 +151,6 @@ Add a new one as described in [CONTRIBUTING.md](CONTRIBUTING.md#translations).
 <div align="center">
 
 Maintained with ❤️ by **Artist** · **ArtistBots**
-[GitHub](https://github.com/SmartDeveloper667/Navya-music--fix) · [Channel](https://t.me/GIRLS_BOYS_DP_STYLISH) · [Support](https://t.me/SMART_MUSIC_SUPPORT)
+[GitHub](https://github.com/SmartDeveloper667/Navya-music--fix) · [Channel](https://t.me/artistbots) · [Support](https://t.me/Elevenytschats)
 
 </div>

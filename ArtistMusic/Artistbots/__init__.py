@@ -2,7 +2,7 @@
 # Copyright (c) 2026 ArtistBots
 # Maintained By : Artist (@elevenyts)
 # Brand         : ArtistBots
-# Channel : https://t.me/GIRLS_BOYS_DP_STYLISH
+# Channel : https://t.me/artistbots
 # ==========================================================
 from pathlib import Path
 

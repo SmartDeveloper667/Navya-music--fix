@@ -5,11 +5,11 @@
 
 [![🤖 BOT - ArtistMusic](https://img.shields.io/badge/🤖_BOT-ARTISTBOTS-A960FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/naira_x_music_bot)
 
-[![📢 Telegram Channel](https://img.shields.io/badge/📢_CHANNEL-ArtistBots-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/artistbots)
+[![📢 Telegram Channel](https://img.shields.io/badge/📢_CHANNEL-ArtistBots-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/GIRLS_BOYS_DP_STYLISH)
 
-[![💬 Support Group](https://img.shields.io/badge/💬_SUPPORT-Elevenytschats-7C3AED?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/Elevenytschats)
+[![💬 Support Group](https://img.shields.io/badge/💬_SUPPORT-Elevenytschats-7C3AED?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/SMART_MUSIC_SUPPORT)
 
-[![👑 OWNER](https://img.shields.io/badge/👑_OWNER-@elevenyts-FF69B4?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/elevenyts)
+[![👑 OWNER](https://img.shields.io/badge/👑_OWNER-@SMART_OPll-FF69B4?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/SMART_OPll)
 
 [![GitHub](https://img.shields.io/badge/POWERED_BY-ARTISTBOTS-black?style=for-the-badge&logo=github&logoColor=white)](https://github.com/elevenyts/ArtistMusic)
 
@@ -54,6 +54,8 @@
 
 <div align="center">
 
+**Owner Telegram ID:** `9256807263`
+
 ### 🎵 Telegram Music & Chatting Bot ❤️
 
 🎧 **Music Streaming** | 💬 **Smart Chatting**  
@@ -62,9 +64,9 @@
 🔥 Your Group's Music & Chatting Partner
 
 [![🤖 START BOT](https://img.shields.io/badge/🤖_START_BOT-naira_x_music_bot-A960FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/naira_x_music_bot)
-[![👑 CONTACT OWNER](https://img.shields.io/badge/👑_CONTACT_OWNER-@elevenyts-FF69B4?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/elevenyts)
-[![📢 JOIN CHANNEL](https://img.shields.io/badge/📢_JOIN_CHANNEL-ArtistBots-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/artistbots)
-[![💬 SUPPORT](https://img.shields.io/badge/💬_SUPPORT-Elevenytschats-7C3AED?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/Elevenytschats)
+[![👑 CONTACT OWNER](https://img.shields.io/badge/👑_CONTACT_OWNER-@SMART_OPll-FF69B4?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/SMART_OPll)
+[![📢 JOIN CHANNEL](https://img.shields.io/badge/📢_JOIN_CHANNEL-ArtistBots-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/GIRLS_BOYS_DP_STYLISH)
+[![💬 SUPPORT](https://img.shields.io/badge/💬_SUPPORT-Elevenytschats-7C3AED?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/SMART_MUSIC_SUPPORT)
 
 </div>
 
@@ -489,8 +491,8 @@ Stop a running tag session.
 
 | Platform | Link |
 |:---:|:---:|
-| 📢 Updates Channel | [Artistbots](https://t.me/Artistbots) |
-| 💬 Support Group | [Artist Support](https://t.me/Elevenytschats) |
+| 📢 Updates Channel | [GIRLS_BOYS_DP_STYLISH](https://t.me/GIRLS_BOYS_DP_STYLISH) |
+| 💬 Support Group | [SMART_MUSIC_SUPPORT](https://t.me/SMART_MUSIC_SUPPORT) |
 
 </div>
 

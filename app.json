@@ -1,6 +1,6 @@
 {
-  "name": "ArtistMusic",
-  "description": "ArtistBots Telegram voice chat music bot maintained by Artist",
+  "name": "SMART-X-MUSIC",
+  "description": "SMART X MUSIC Telegram voice chat music bot maintained by SMART BOY (@SMART_OPll)",
   "repository": "https://github.com/your-username/your-repo",
   "keywords": ["telegram", "music", "bot", "voice-chat"],
   "stack": "container",
@@ -13,10 +13,10 @@
     "MONGO_DB_URI":     { "description": "MongoDB connection string" },
     "OWNER_ID":         { "description": "Your Telegram user id" },
     "LOGGER_ID":        { "description": "Logger group id (also used as song cache), e.g. -100123456789" },
-    "ARTISTBOTS_KEY":   { "description": "ArtistBots API key (log in at https://artistbotsapi.bond to get it)" },
+    "ARTISTBOTS_KEY":   { "description": "SMART X MUSIC API key (log in at https://smart-music-api-production.up.railway.app to get it)" },
     "API_ID":           { "description": "Telegram API ID from my.telegram.org" },
     "API_HASH":         { "description": "Telegram API HASH from my.telegram.org" },
-    "ARTISTBOTS_API_URL": { "description": "ArtistBots API url", "value": "https://api.artistbotsapi.bond", "required": false }
+    "ARTISTBOTS_API_URL": { "description": "SMART X MUSIC API url", "value": "https://api.artistbotsapi.bond", "required": false }
   }
 }
 

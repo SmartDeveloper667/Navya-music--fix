@@ -83,7 +83,6 @@ async def backup_membership_gate(_, message):
             "Navya Music Bot use karne ke liye pehle backup group join karein. "
             "Join karne ke baad VERIFY dabayein.",
             reply_markup=_gate_markup(),
-            disable_web_page_preview=True,
         )
     except Exception:
         logger.exception(
@@ -119,7 +118,6 @@ async def backup_membership_callback_gate(_, query):
                 "Navya Music Bot use karne ke liye pehle backup group join karein. "
                 "Join karne ke baad VERIFY dabayein.",
                 reply_markup=_gate_markup(),
-                disable_web_page_preview=True,
             )
     except Exception:
         logger.exception(

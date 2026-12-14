@@ -86,7 +86,7 @@ EOF
 
 
 clear
-pprint "Welcome to the SMART X MUSIC Installation Setup\n\n" "cmagenta"
+pprint "Welcome to the NAVYA X MUSIC Installation Setup\n\n" "cmagenta"
 sleep 1
 
 update
@@ -95,7 +95,7 @@ install_pkg ffmpeg ffmpeg unzip
 install_deno
 install_py
 
-pprint "\nSMART X MUSIC Installation Completed.\n" "cgreen"
+pprint "\nNAVYA X MUSIC Installation Completed.\n" "cgreen"
 sleep 2
 clear
 

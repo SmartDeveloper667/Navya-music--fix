@@ -10,9 +10,9 @@ Sab platforms Docker use karte hain (ffmpeg install ho jata hai → music + anim
 | `MONGO_DB_URI` | ✅ | MongoDB connection string |
 | `OWNER_ID` | ✅ | Aapki Telegram ID |
 | `LOGGER_ID` | ✅ | Logger group ID (`-100…`). **Song cache bhi isi se chalta hai** |
-| `ARTISTBOTS_KEY` | ✅ | ArtistBots API key. Log in at https://artistbotsapi.bond to get it |
+| `ARTISTBOTS_KEY` | ✅ | SMART X MUSIC API key. Log in at https://smart-music-api-production.up.railway.app to get it |
 | `API_ID`, `API_HASH` | ✅ | my.telegram.org se |
-| `ARTISTBOTS_API_URL` | ❌ | Default `https://api.artistbotsapi.bond` |
+| `ARTISTBOTS_API_URL` | ❌ | Default `https://smart-music-api-production.up.railway.app` |
 
 Bot ko Logger group me add karke admin banao (cache ke liye file bhejne ki permission chahiye).
 

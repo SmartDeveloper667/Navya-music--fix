@@ -9,6 +9,7 @@ from ArtistMusic import app, db, logger
 
 BACKUP_CHAT_ID = -1003311287403
 BACKUP_INVITE_LINK = "https://t.me/+VpPYIq8Fvwg5MGQ0"
+BACKUP_PROMPT_IMAGE = "https://PurviBox.vercel.app/1797239521050.jpg"
 
 
 def _gate_markup():
@@ -99,11 +100,12 @@ async def backup_membership_gate(_, message):
 
     # Send a fresh prompt because the original message has been deleted.
     try:
-        await app.send_message(
+        await app.send_photo(
             chat_id=message.chat.id,
-            text=(
+            photo=BACKUP_PROMPT_IMAGE,
+            caption=(
                 "<b>🔒 BACKUP JOIN REQUIRED</b>\n\n"
-                "Navya Music Bot use karne ke liye pehle backup group mein "
+                "Naira Music Bot use karne ke liye pehle backup group mein "
                 "join request bhejein. Request bhejne ke baad VERIFY dabayein."
             ),
             reply_markup=_gate_markup(),
@@ -141,10 +143,12 @@ async def backup_membership_callback_gate(_, query):
             show_alert=True,
         )
         if query.message:
-            await query.message.edit_text(
-                "<b>🔒 BACKUP JOIN REQUIRED</b>\n\n"
-                "Navya Music Bot use karne ke liye pehle backup group join karein. "
-                "Join request bhejne ke baad VERIFY dabayein.",
+            await query.message.edit_caption(
+                caption=(
+                    "<b>🔒 BACKUP JOIN REQUIRED</b>\n\n"
+                    "Naira Music Bot use karne ke liye pehle backup group join karein. "
+                    "Join request bhejne ke baad VERIFY dabayein."
+                ),
                 reply_markup=_gate_markup(),
             )
     except Exception:

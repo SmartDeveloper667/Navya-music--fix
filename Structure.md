@@ -3,7 +3,7 @@
 # 🗂️ Project Structure
 
 Where everything lives in **ArtistMusic**.
-Made by **Artist** · [@elevenyts](https://github.com/elevenyts) · [ArtistBots](https://t.me/Artistbots)
+Made by **Artist** · [@elevenyts](https://t.me/elevenyts) · [ArtistBots](https://t.me/Artistbots)
 
 </div>
 
@@ -151,6 +151,6 @@ Add a new one as described in [CONTRIBUTING.md](CONTRIBUTING.md#translations).
 <div align="center">
 
 Made with ❤️ by **Artist** · Powered by **ArtistBots**
-[GitHub](https://github.com/elevenyts) · [Channel](https://t.me/Artistbots) · [Support](https://t.me/Elevenytschats)
+[GitHub](https://t.me/elevenyts) · [Channel](https://t.me/Artistbots) · [Support](https://t.me/Elevenytschats)
 
 </div>

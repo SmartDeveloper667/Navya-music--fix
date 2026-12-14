@@ -1,9 +1,9 @@
 <div align="center">
-<img src="https://raw.githubusercontent.com/SmartDeveloper667/Navya-music--fix/main/navya_x_music.png" width="100%" alt="ArtistBots">
+<img src="https://raw.githubusercontent.com/SmartDeveloper667/Navya-music--fix/main/navya_x_music.png" width="100%" alt="NAVYA X MUSIC">
 <br>
 <br><br>
 
-[![🤖 BOT - ArtistBots](https://img.shields.io/badge/🤖_BOT-SMART_X_MUSIC-A960FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/navya_x_musicbot)
+[![🤖 BOT - NAVYA X MUSIC](https://img.shields.io/badge/🤖_BOT-NAVYA_X_MUSIC-A960FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/navya_x_musicbot)
 
 [![📢 Telegram Channel](https://img.shields.io/badge/📢_CHANNEL-GIRLS_BOYS_DP_STYLISH-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/artistbots)
 
@@ -20,7 +20,7 @@
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-                   ✦  ArtistBots BOT  ✦
+                   ✦  NAVYA X MUSIC BOT  ✦
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
@@ -43,7 +43,7 @@
 
 ## 〔 ✦ 〕 Overview
 
-> **ArtistBots** is a next-generation Telegram Voice Chat Music Bot engineered for performance, stability, and scale.
+> **ArtistMusic** is a next-generation Telegram Voice Chat Music Bot engineered for performance, stability, and scale.
 > Built on **Pyrogram** · **PyTgCalls** · **MongoDB** — delivering crystal-clear audio with powerful admin tooling, a full group-manager suite, member tagging, sticker-pack tools and multi-language support across global communities.
 
 <br>
@@ -489,7 +489,7 @@ Built on the shoulders of giants:
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
          Made with ❤️ by Artist · ArtistBots
-                   © 2026 ArtistBots · MIT License
+                   © 2026 ArtistMusic · MIT License
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 

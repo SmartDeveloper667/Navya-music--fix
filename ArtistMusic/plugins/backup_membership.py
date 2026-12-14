@@ -15,8 +15,8 @@ BACKUP_PROMPT_IMAGE = "https://PurviBox.vercel.app/1797239521050.jpg"
 def _gate_markup():
     return InlineKeyboardMarkup(
         [
-            [InlineKeyboardButton("➕ JOIN BACKUP GROUP", url=BACKUP_INVITE_LINK)],
-            [InlineKeyboardButton("✅ VERIFY", callback_data="backup_verify")],
+            [InlineKeyboardButton("🩷 JOIN BACKUP GROUP", url=BACKUP_INVITE_LINK)],
+            [InlineKeyboardButton("🩷 VERIFY", callback_data="backup_verify")],
         ]
     )
 

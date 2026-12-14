@@ -115,7 +115,7 @@ async def backup_membership_callback_gate(_, query):
         )
         if query.message:
             await query.message.edit_text(
-                "<b>🔒 BACKUP JOIN REQUIRED</b>\\n\\n"
+                "<b>🔒 BACKUP JOIN REQUIRED</b>\n\n"
                 "Navya Music Bot use karne ke liye pehle backup group join karein. "
                 "Join karne ke baad VERIFY dabayein.",
                 reply_markup=_gate_markup(),

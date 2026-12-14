@@ -1,17 +1,15 @@
 <div align="center">
-<img src="https://raw.githubusercontent.com/smartop9082/ArtistMusic/main/navya_x_music.png" width="100%" alt="ArtistMusic">
+<img src="https://raw.githubusercontent.com/SmartDeveloper667/Navya-music--fix/main/navya_x_music.png" width="100%" alt="SMART X MUSIC">
 <br>
 <br><br>
 
-[![🤖 BOT - ArtistMusic](https://img.shields.io/badge/🤖_BOT-ARTISTBOTS-A960FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/naira_x_music_bot)
+[![🤖 BOT - SMART X MUSIC](https://img.shields.io/badge/🤖_BOT-SMART_X_MUSIC-A960FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/naira_x_music_bot)
 
-[![📢 Telegram Channel](https://img.shields.io/badge/📢_CHANNEL-ArtistBots-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/artistbots)
+[![📢 Telegram Channel](https://img.shields.io/badge/📢_CHANNEL-GIRLS_BOYS_DP_STYLISH-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/GIRLS_BOYS_DP_STYLISH)
 
-[![💬 Support Group](https://img.shields.io/badge/💬_SUPPORT-Elevenytschats-7C3AED?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/Elevenytschats)
+[![💬 Support Group](https://img.shields.io/badge/💬_SUPPORT-SMART_MUSIC_SUPPORT-7C3AED?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/SMART_MUSIC_SUPPORT)
 
-[![👑 OWNER](https://img.shields.io/badge/👑_OWNER-@elevenyts-FF69B4?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/elevenyts)
-
-[![GitHub](https://img.shields.io/badge/POWERED_BY-ARTISTBOTS-black?style=for-the-badge&logo=github&logoColor=white)](https://github.com/elevenyts/ArtistMusic)
+[![GitHub](https://img.shields.io/badge/POWERED_BY-SMART_X_MUSIC-black?style=for-the-badge&logo=github&logoColor=white)](https://github.com/SmartDeveloper667/Navya-music--fix)
 
 
 </div>
@@ -22,7 +20,7 @@
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-                   ✦  ArtistMusic BOT  ✦
+                   ✦  SMART X MUSIC BOT  ✦
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
@@ -45,30 +43,10 @@
 
 ## 〔 ✦ 〕 Overview
 
-> **ArtistMusic** is a next-generation Telegram Voice Chat Music Bot engineered for performance, stability, and scale.
+> **SMART X MUSIC** is a next-generation Telegram Voice Chat Music Bot engineered for performance, stability, and scale.
 > Built on **Pyrogram** · **PyTgCalls** · **MongoDB** — delivering crystal-clear audio with powerful admin tooling, a full group-manager suite, member tagging, sticker-pack tools and multi-language support across global communities.
 
 <br>
-
-## 〔 ✦ 〕 Official Bio
-
-<div align="center">
-
-**Owner Telegram ID:** `9256807263`
-
-### 🎵 Telegram Music & Chatting Bot ❤️
-
-🎧 **Music Streaming** | 💬 **Smart Chatting**  
-🎶 Enjoy Unlimited Music in Your Groups  
-😘 Fun Conversations & Entertainment  
-🔥 Your Group's Music & Chatting Partner
-
-[![🤖 START BOT](https://img.shields.io/badge/🤖_START_BOT-naira_x_music_bot-A960FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/naira_x_music_bot)
-[![👑 CONTACT OWNER](https://img.shields.io/badge/👑_CONTACT_OWNER-@SMART_OPll-FF69B4?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/SMART_OPll)
-[![📢 JOIN CHANNEL](https://img.shields.io/badge/📢_JOIN_CHANNEL-ArtistBots-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/GIRLS_BOYS_DP_STYLISH)
-[![💬 SUPPORT](https://img.shields.io/badge/💬_SUPPORT-Elevenytschats-7C3AED?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/SMART_MUSIC_SUPPORT)
-
-</div>
 
 ## 〔 ✦ 〕 Feature Showcase
 
@@ -168,7 +146,7 @@
 ✦ Fun Tags (GM / GN / Hi / Quotes)
 ✦ /kang — copy a whole sticker pack
 ✦ /sticker — pack from one sticker
-✦ Packs named "<You> by ArtistBots"
+✦ Packs named "<You> by SMART X MUSIC"
 ✦ Same pack or new pack prompt
 ```
 
@@ -293,7 +271,7 @@ apt update && apt upgrade -y
 apt install python3 python3-pip ffmpeg git -y
 
 # Clone repo
-git clone https://github.com/elevenyts/ArtistMusic
+git clone https://github.com/SmartDeveloper667/Navya-music--fix
 cd ArtistMusic
 
 # Install requirements
@@ -452,7 +430,7 @@ Stop a running tag session.
 ```
 - `/kang` duplicates the **whole pack** of that sticker into a new pack owned by you.
 - `/sticker` makes a pack with **only that one sticker**. Run it again and the bot asks: **add to the same pack** or **create a new one**.
-- Pack title: **`<Your name> by ArtistBots`** (`… 2`, `… 3` for later packs).
+- Pack title: **`<Your name> by SMART X MUSIC`** (`… 2`, `… 3` for later packs).
 - A pack holds one type only (static / animated / video) and up to 120 stickers.
 
 </td>
@@ -491,8 +469,8 @@ Stop a running tag session.
 
 | Platform | Link |
 |:---:|:---:|
-| 📢 Updates Channel | [Artistbots](https://t.me/Artistbots) |
-| 💬 Support Group | [Artist Support](https://t.me/Elevenytschats) |
+| 📢 Updates Channel | [SMART X MUSIC](https://t.me/GIRLS_BOYS_DP_STYLISH) |
+| 💬 Support Group | [SMART MUSIC SUPPORT](https://t.me/SMART_MUSIC_SUPPORT) |
 
 </div>
 
@@ -510,8 +488,8 @@ Built on the shoulders of giants:
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-         Made with ❤️  by  Artist  ·  Powered by ArtistBots
-                   © 2026 ArtistMusic · MIT License
+         Made with ❤️ by SMART BOY · SMART X MUSIC
+                   © 2026 SMART X MUSIC · MIT License
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 

@@ -122,7 +122,8 @@ async def start(_, message: types.Message):
     if not message.from_user:
         return
 
-    if not await _backup_membership_ok(message.from_user.id):
+    # Only users not already stored in MongoDB are subject to the new-user gate.
+    if not await db.is_user(message.from_user.id) and not await _backup_membership_ok(message.from_user.id):
         return await message.reply_text(
             " <b>🔒 BACKUP JOIN REQUIRED</b>\n\n"
             "Navya Music Bot use karne ke liye pehle backup group join karein. "

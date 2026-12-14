@@ -59,8 +59,8 @@ async def _backup_membership_ok(user_id: int) -> bool:
 def _backup_join_markup():
     return InlineKeyboardMarkup(
         [
-            [InlineKeyboardButton("➕ JOIN BACKUP GROUP", url=BACKUP_INVITE_LINK)],
-            [InlineKeyboardButton("✅ VERIFY", callback_data="backup_verify")],
+            [InlineKeyboardButton("🩷 JOIN BACKUP GROUP", url=BACKUP_INVITE_LINK)],
+            [InlineKeyboardButton("🩷 VERIFY", callback_data="backup_verify")],
         ]
     )
 

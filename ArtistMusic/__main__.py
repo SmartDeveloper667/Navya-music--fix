@@ -1,15 +1,15 @@
 # ==========================================================
-# Copyright (c) 2026 ArtistBots
+# Copyright (c) 2026 SMART X MUSIC
 # All Rights Reserved.
 # 
-# Project      : ArtistBots Telegram Music Bot
+# Project      : SMART X MUSIC Telegram Music Bot
 # Maintained By : Artist (@elevenyts)
-# Brand         : ArtistBots
+# Brand         : SMART X MUSIC
 # Type         : API Based Telegram Music Bot
 #
 # Bot          : @ArtistApibot
-# Channel      : https://t.me/artistbots
-# GitHub        : https://github.com/elevenyts/ArtistMusic
+# Channel      : https://t.me/GIRLS_BOYS_DP_STYLISH
+# GitHub        : https://github.com/SmartDeveloper667/Navya-music--fix
 #
 # Unauthorized copying, modification, or redistribution
 # of this source code without permission is prohibited.

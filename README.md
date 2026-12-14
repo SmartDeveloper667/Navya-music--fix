@@ -9,6 +9,8 @@
 
 [![💬 Support Group](https://img.shields.io/badge/💬_SUPPORT-Elevenytschats-7C3AED?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/Elevenytschats)
 
+[![👑 OWNER](https://img.shields.io/badge/👑_OWNER-@elevenyts-FF69B4?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/elevenyts)
+
 [![GitHub](https://img.shields.io/badge/POWERED_BY-ARTISTBOTS-black?style=for-the-badge&logo=github&logoColor=white)](https://github.com/elevenyts/ArtistMusic)
 
 
@@ -47,6 +49,24 @@
 > Built on **Pyrogram** · **PyTgCalls** · **MongoDB** — delivering crystal-clear audio with powerful admin tooling, a full group-manager suite, member tagging, sticker-pack tools and multi-language support across global communities.
 
 <br>
+
+## 〔 ✦ 〕 Official Bio
+
+<div align="center">
+
+### 🎵 Telegram Music & Chatting Bot ❤️
+
+🎧 **Music Streaming** | 💬 **Smart Chatting**  
+🎶 Enjoy Unlimited Music in Your Groups  
+😘 Fun Conversations & Entertainment  
+🔥 Your Group's Music & Chatting Partner
+
+[![🤖 START BOT](https://img.shields.io/badge/🤖_START_BOT-ArtistApibot-A960FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/ArtistApibot)
+[![👑 CONTACT OWNER](https://img.shields.io/badge/👑_CONTACT_OWNER-@elevenyts-FF69B4?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/elevenyts)
+[![📢 JOIN CHANNEL](https://img.shields.io/badge/📢_JOIN_CHANNEL-ArtistBots-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/artistbots)
+[![💬 SUPPORT](https://img.shields.io/badge/💬_SUPPORT-Elevenytschats-7C3AED?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/Elevenytschats)
+
+</div>
 
 ## 〔 ✦ 〕 Feature Showcase
 

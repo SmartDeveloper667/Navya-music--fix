@@ -41,7 +41,7 @@ if sys.platform != "win32":
 from ArtistMusic import (tune, app, config, db,
                    logger, stop, userbot, yt)
 from ArtistMusic.plugins import all_modules
-from ArtistMusic.Artistbots import all_modules as artistbots_modules
+from ArtistMusic.smartxmusic import all_modules as artistbots_modules
 
 
 # Bot menu commands (shown in Telegram's command menu)
@@ -148,7 +148,7 @@ async def main():
         # SMART X MUSIC group-manager modules (ArtistMusic/Artistbots/)
         for module in artistbots_modules:
             try:
-                importlib.import_module(f"ArtistMusic.Artistbots.{module}")
+                importlib.import_module(f"ArtistMusic.smartxmusic.{module}")
             except Exception as e:
                 logger.error(f"Failed to load group-manager module {module}: {e}", exc_info=True)
         # Validate the compulsory backup group after all plugins are registered.

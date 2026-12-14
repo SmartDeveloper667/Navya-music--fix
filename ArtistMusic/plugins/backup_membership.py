@@ -95,6 +95,41 @@ async def backup_membership_gate(_, message):
     message.stop_propagation()
 
 
+@app.on_callback_query(group=-9999)
+async def backup_membership_callback_gate(_, query):
+    """Prevent old inline keyboards from bypassing the membership requirement."""
+    if not query.from_user or query.from_user.is_bot:
+        return
+
+    # The VERIFY callback must reach its dedicated handler in start.py.
+    if query.data == "backup_verify":
+        return
+
+    if await _is_member(query.from_user.id):
+        return
+
+    try:
+        await query.answer(
+            "🔒 Pehle backup group join karein, phir VERIFY dabayein.",
+            show_alert=True,
+        )
+        if query.message:
+            await query.message.edit_text(
+                "<b>🔒 BACKUP JOIN REQUIRED</b>\\n\\n"
+                "Navya Music Bot use karne ke liye pehle backup group join karein. "
+                "Join karne ke baad VERIFY dabayein.",
+                reply_markup=_gate_markup(),
+                disable_web_page_preview=True,
+            )
+    except Exception:
+        logger.exception(
+            "Could not show backup gate for callback user_id=%s",
+            query.from_user.id,
+        )
+
+    query.stop_propagation()
+
+
 logger.info(
     "Backup membership gate plugin registered | group_id=%s",
     BACKUP_CHAT_ID,

@@ -1,9 +1,11 @@
 # Backup-group membership gate for all incoming user messages.
+import logging
+
 from pyrogram import filters
 from pyrogram.enums import ChatMemberStatus
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
-from ArtistMusic import app
+from ArtistMusic import app, logger
 
 BACKUP_CHAT_ID = -1003311287403
 BACKUP_INVITE_LINK = "https://t.me/+VpPYIq8Fvwg5MGQ0"
@@ -21,17 +23,53 @@ def _gate_markup():
 async def _is_member(user_id: int) -> bool:
     try:
         member = await app.get_chat_member(BACKUP_CHAT_ID, user_id)
-        if member.status in (ChatMemberStatus.LEFT, ChatMemberStatus.BANNED):
+        status = member.status
+
+        if status in (ChatMemberStatus.LEFT, ChatMemberStatus.BANNED):
             return False
-        if member.status == ChatMemberStatus.RESTRICTED:
+        if status == ChatMemberStatus.RESTRICTED:
             return bool(getattr(member, "is_member", False))
-        return True
+
+        return status in (
+            ChatMemberStatus.MEMBER,
+            ChatMemberStatus.ADMINISTRATOR,
+            ChatMemberStatus.OWNER,
+        )
     except Exception:
-        # Fail closed: do not allow access when membership cannot be verified.
+        # Fail closed: Telegram must positively confirm membership.
+        logger.exception("Backup membership check failed for user_id=%s", user_id)
         return False
 
 
-@app.on_message(filters.incoming & (filters.private | filters.group), group=-1)
+async def validate_backup_group():
+    """Log whether the bot can access the configured backup group as admin."""
+    try:
+        chat = await app.get_chat(BACKUP_CHAT_ID)
+        bot_member = await app.get_chat_member(BACKUP_CHAT_ID, app.id)
+        logger.info(
+            "Backup membership gate active | group=%s | group_id=%s | bot_status=%s",
+            getattr(chat, "title", "unknown"),
+            BACKUP_CHAT_ID,
+            bot_member.status,
+        )
+        if bot_member.status not in (
+            ChatMemberStatus.ADMINISTRATOR,
+            ChatMemberStatus.OWNER,
+        ):
+            logger.error(
+                "Backup group bot is not admin. Membership checks may fail."
+            )
+    except Exception:
+        logger.exception(
+            "Backup group validation failed for group_id=%s. Gate will fail closed.",
+            BACKUP_CHAT_ID,
+        )
+
+
+@app.on_message(
+    filters.incoming & (filters.private | filters.group),
+    group=-9999,
+)
 async def backup_membership_gate(_, message):
     if not message.from_user or message.from_user.is_bot:
         return
@@ -41,14 +79,23 @@ async def backup_membership_gate(_, message):
 
     try:
         await message.reply_text(
-            "🔒 **BACKUP JOIN REQUIRED**\n\n"
-            "Bot use karne ke liye pehle hamare backup group ko join karein. "
+            "<b>🔒 BACKUP JOIN REQUIRED</b>\n\n"
+            "Navya Music Bot use karne ke liye pehle backup group join karein. "
             "Join karne ke baad VERIFY dabayein.",
             reply_markup=_gate_markup(),
             disable_web_page_preview=True,
         )
     except Exception:
-        pass
+        logger.exception(
+            "Could not send backup membership prompt to user_id=%s",
+            message.from_user.id,
+        )
+
+    # Prevent every later message handler from processing this update.
     message.stop_propagation()
 
 
+logger.info(
+    "Backup membership gate plugin registered | group_id=%s",
+    BACKUP_CHAT_ID,
+)

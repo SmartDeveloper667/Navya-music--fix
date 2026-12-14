@@ -21,24 +21,30 @@ def _gate_markup():
 
 
 async def _is_member(user_id: int) -> bool:
+    """Allow existing members OR users with a pending join request."""
     try:
         member = await app.get_chat_member(BACKUP_CHAT_ID, user_id)
         status = member.status
-
-        if status in (ChatMemberStatus.LEFT, ChatMemberStatus.BANNED):
-            return False
+        if status in (ChatMemberStatus.MEMBER, ChatMemberStatus.ADMINISTRATOR, ChatMemberStatus.OWNER):
+            return True
         if status == ChatMemberStatus.RESTRICTED:
             return bool(getattr(member, "is_member", False))
+    except Exception as exc:
+        logger.info("Membership lookup for user_id=%s: %s", user_id, exc)
 
-        return status in (
-            ChatMemberStatus.MEMBER,
-            ChatMemberStatus.ADMINISTRATOR,
-            ChatMemberStatus.OWNER,
+    try:
+        requests = app.get_chat_join_requests(
+            BACKUP_CHAT_ID, limit=100, query=str(user_id)
         )
+        async for request in requests:
+            requester = getattr(request, "user", None)
+            if requester and requester.id == user_id:
+                logger.info("Backup join request found | user_id=%s", user_id)
+                return True
     except Exception:
-        # Fail closed: Telegram must positively confirm membership.
-        logger.exception("Backup membership check failed for user_id=%s", user_id)
-        return False
+        logger.exception("Pending join-request lookup failed for user_id=%s", user_id)
+
+    return False
 
 
 async def validate_backup_group():
@@ -81,7 +87,7 @@ async def backup_membership_gate(_, message):
         await message.reply_text(
             "<b>🔒 BACKUP JOIN REQUIRED</b>\n\n"
             "Navya Music Bot use karne ke liye pehle backup group join karein. "
-            "Join karne ke baad VERIFY dabayein.",
+            "Join request bhejne ke baad VERIFY dabayein.",
             reply_markup=_gate_markup(),
         )
     except Exception:
@@ -109,14 +115,14 @@ async def backup_membership_callback_gate(_, query):
 
     try:
         await query.answer(
-            "🔒 Pehle backup group join karein, phir VERIFY dabayein.",
+            "🔒 Pehle backup group mein join request bhejein, phir VERIFY dabayein.",
             show_alert=True,
         )
         if query.message:
             await query.message.edit_text(
                 "<b>🔒 BACKUP JOIN REQUIRED</b>\n\n"
                 "Navya Music Bot use karne ke liye pehle backup group join karein. "
-                "Join karne ke baad VERIFY dabayein.",
+                "Join request bhejne ke baad VERIFY dabayein.",
                 reply_markup=_gate_markup(),
             )
     except Exception:

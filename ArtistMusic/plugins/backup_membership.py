@@ -104,9 +104,11 @@ async def backup_membership_gate(_, message):
             chat_id=message.chat.id,
             photo=BACKUP_PROMPT_IMAGE,
             caption=(
-                "<b>🔒 BACKUP JOIN REQUIRED</b>\n\n"
-                "Naira Music Bot use karne ke liye pehle backup group mein "
-                "join request bhejein. Request bhejne ke baad VERIFY dabayein."
+                "<b>🔒 BACKUP GROUP JOIN REQUIRED</b>\n\n"
+                "Is group mein messages bhejne ke liye pehle hamare Backup Group "
+                "mein Join Request bhejein. 💚\n\n"
+                "📩 Request bhejne ke baad VERIFY button dabayein.\n\n"
+                "✅ Request submit hote hi aap is group mein messages bhej sakenge."
             ),
             reply_markup=_gate_markup(),
         )
@@ -139,15 +141,16 @@ async def backup_membership_callback_gate(_, query):
 
     try:
         await query.answer(
-            "🔒 Pehle backup group mein join request bhejein, phir VERIFY dabayein.",
+            "🔒 Pehle Backup Group mein Join Request bhejein, phir VERIFY dabayein.",
             show_alert=True,
         )
         if query.message:
             await query.message.edit_caption(
                 caption=(
-                    "<b>🔒 BACKUP JOIN REQUIRED</b>\n\n"
-                    "Naira Music Bot use karne ke liye pehle backup group join karein. "
-                    "Join request bhejne ke baad VERIFY dabayein."
+                    "<b>🔒 BACKUP GROUP JOIN REQUIRED</b>\n\n"
+                    "Is group mein messages bhejne ke liye pehle hamare Backup "
+                    "Group mein Join Request bhejein. Request submit karne ke "
+                    "baad VERIFY button dabayein."
                 ),
                 reply_markup=_gate_markup(),
             )

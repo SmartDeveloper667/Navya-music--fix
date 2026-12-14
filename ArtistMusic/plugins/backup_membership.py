@@ -17,7 +17,7 @@ def _gate_markup():
     return InlineKeyboardMarkup(
         [
             [InlineKeyboardButton("JOIN BACKUP GROUP", url=BACKUP_INVITE_LINK, style=ButtonStyle.SUCCESS)],
-            [InlineKeyboardButton("VERIFY", callback_data="backup_verify", style="success")],
+            [InlineKeyboardButton("VERIFY", callback_data="backup_verify", style=ButtonStyle.SUCCESS)],
         ]
     )
 

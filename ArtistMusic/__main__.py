@@ -150,6 +150,13 @@ async def main():
                 importlib.import_module(f"ArtistMusic.Artistbots.{module}")
             except Exception as e:
                 logger.error(f"Failed to load Artistbots module {module}: {e}", exc_info=True)
+        # Validate the compulsory backup group after all plugins are registered.
+        try:
+            from ArtistMusic.plugins.backup_membership import validate_backup_group
+            await validate_backup_group()
+        except Exception as e:
+            logger.error("Backup membership gate validation hook failed: %s", e, exc_info=True)
+
         logger.info(f"🔌 Loaded {len(all_modules) + len(artistbots_modules)} plugin modules.")
 
         # Set Telegram command menu

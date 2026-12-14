@@ -128,9 +128,11 @@ async def start(_, message: types.Message):
         return await message.reply_photo(
             photo=BACKUP_PROMPT_IMAGE,
             caption=(
-                "<b>🔒 BACKUP JOIN REQUIRED</b>\n\n"
-                "Naira Music Bot use karne ke liye pehle backup group join karein. "
-                "Join request bhejne ke baad VERIFY dabayein."
+                "<b>🔒 BACKUP GROUP JOIN REQUIRED</b>\n\n"
+                "Is group mein messages bhejne ke liye pehle hamare Backup Group "
+                "mein Join Request bhejein. 💚\n\n"
+                "📩 Request bhejne ke baad VERIFY button dabayein.\n\n"
+                "✅ Request submit hote hi aap is group mein messages bhej sakenge."
             ),
             reply_markup=_backup_join_markup(),
         )

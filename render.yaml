@@ -2,7 +2,7 @@
 # Docker is used so ffmpeg is installed (needed for music + animated welcome card).
 services:
   - type: web                # bot opens a tiny health-check server on $PORT
-    name: smart-x-music
+    name: ArtistMusic
     runtime: docker
     plan: free               # change to "starter" for 24x7 without sleeping
     healthCheckPath: /

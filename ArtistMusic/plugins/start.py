@@ -60,8 +60,8 @@ async def _backup_membership_ok(user_id: int) -> bool:
 def _backup_join_markup():
     return InlineKeyboardMarkup(
         [
-            [InlineKeyboardButton("🩷 JOIN BACKUP GROUP", url=BACKUP_INVITE_LINK)],
-            [InlineKeyboardButton("🩷 VERIFY", callback_data="backup_verify")],
+            [InlineKeyboardButton("💚 JOIN BACKUP GROUP", url=BACKUP_INVITE_LINK, style="success")],
+            [InlineKeyboardButton("💚 VERIFY", callback_data="backup_verify", style="success")],
         ]
     )
 
@@ -131,7 +131,7 @@ async def start(_, message: types.Message):
             caption=(
                 "<b>🔒 BACKUP GROUP JOIN REQUIRED</b>\n\n"
                 "Is group mein messages bhejne ke liye pehle hamare Backup Group "
-                "mein Join Request bhejein. 💚\n\n"
+                "mein Join Request bhejein. 💙\n\n"
                 "📩 Request bhejne ke baad VERIFY button dabayein.\n\n"
                 "✅ Request submit hote hi aap is group mein messages bhej sakenge."
             ),

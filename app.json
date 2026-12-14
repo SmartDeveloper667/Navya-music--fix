@@ -1,7 +1,7 @@
 {
   "name": "ArtistMusic",
   "description": "ArtistBots Telegram voice chat music bot maintained by Artist",
-  "repository": "https://github.com/SmartDeveloper667/Navya-music--fix",
+  "repository": "https://github.com/your-username/your-repo",
   "keywords": ["telegram", "music", "bot", "voice-chat"],
   "stack": "container",
   "formation": {

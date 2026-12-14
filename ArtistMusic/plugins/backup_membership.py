@@ -1,11 +1,11 @@
 # Backup-group membership gate for all incoming user messages.
-from pyrogram import filters
+from pyrogram import filters, StopPropagation
+from pyrogram.enums import ChatMemberStatus
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
-from pyrogram import StopPropagation
 
 from ArtistMusic import app
 
-BACKUP_CHAT_ID = -1003242896089
+BACKUP_CHAT_ID = -1003311287403
 BACKUP_INVITE_LINK = "https://t.me/+VpPYIq8Fvwg5MGQ0"
 
 
@@ -21,14 +21,17 @@ def _gate_markup():
 async def _is_member(user_id: int) -> bool:
     try:
         member = await app.get_chat_member(BACKUP_CHAT_ID, user_id)
-        return member.status not in ("left", "kicked", "banned")
+        return member.status not in (
+            ChatMemberStatus.LEFT,
+            ChatMemberStatus.BANNED,
+        )
     except Exception:
+        # Fail closed: do not allow access when membership cannot be verified.
         return False
 
 
 @app.on_message(filters.incoming & (filters.private | filters.group), group=-1)
 async def backup_membership_gate(_, message):
-    # Ignore service messages and updates without a sender.
     if not message.from_user or message.from_user.is_bot:
         return
 

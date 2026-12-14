@@ -38,7 +38,11 @@ async def _backup_membership_ok(user_id: int) -> bool:
             return False
         if status == ChatMemberStatus.RESTRICTED:
             return bool(getattr(member, "is_member", False))
-        return True
+        return status in (
+            ChatMemberStatus.MEMBER,
+            ChatMemberStatus.ADMINISTRATOR,
+            ChatMemberStatus.OWNER,
+        )
     except Exception:
         # Do not silently allow access if Telegram cannot verify membership.
         return False

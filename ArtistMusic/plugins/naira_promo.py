@@ -5,7 +5,7 @@ from pyrogram import filters, types
 from pyrogram.enums import ButtonStyle
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
-from ArtistMusic import app
+from ArtistMusic import app, config
 
 NAIRA_BOT = "https://t.me/naira_x_music_bot"
 PROMO_TEXT = (
@@ -29,7 +29,8 @@ PROMO_BUTTONS = InlineKeyboardMarkup(
 )
 async def naira_promotion(_, message: types.Message):
     """Send Naira X Music promotion when explicitly requested."""
-    await message.reply_text(
-        PROMO_TEXT,
+    await message.reply_photo(
+        photo=config.START_IMG,
+        caption=PROMO_TEXT,
         reply_markup=PROMO_BUTTONS,
     )

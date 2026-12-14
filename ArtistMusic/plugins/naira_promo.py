@@ -1,4 +1,4 @@
-# Naira X Music promotion commands for Navya X Music.
+# Naira X Music promotion commands for SMART X MUSIC.
 # This module is loaded automatically by ArtistMusic.plugins.
 
 from os import getenv

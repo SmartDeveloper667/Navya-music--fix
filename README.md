@@ -3,7 +3,7 @@
 <br>
 <br><br>
 
-[![🤖 BOT - ArtistMusic](https://img.shields.io/badge/🤖_BOT-ARTISTBOTS-A960FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/navya_x_musicbot)
+[![🤖 BOT - ArtistMusic](https://img.shields.io/badge/🤖_BOT-ARTISTBOTS-A960FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/ArtistApibot)
 
 [![📢 Telegram Channel](https://img.shields.io/badge/📢_CHANNEL-ArtistBots-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/artistbots)
 

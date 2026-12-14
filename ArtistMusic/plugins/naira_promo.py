@@ -31,5 +31,4 @@ async def naira_promotion(_, message: types.Message):
     await message.reply_text(
         PROMO_TEXT,
         reply_markup=PROMO_BUTTONS,
-        disable_web_page_preview=True,
     )

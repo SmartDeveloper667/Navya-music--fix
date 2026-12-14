@@ -1,11 +1,11 @@
 # ==========================================================
-# Copyright (c) 2026 ArtistBots
+# Copyright (c) 2026 SMART X MUSIC
 # All Rights Reserved.
 #
-# Project      : ArtistBots Telegram Music Bot
+# Project      : SMART X MUSIC Telegram Music Bot
 # Maintained By : Artist (@elevenyts)
-# Brand         : ArtistBots
-# Channel      : https://t.me/artistbots
+# Brand         : SMART X MUSIC
+# Channel      : https://t.me/GIRLS_BOYS_DP_STYLISH
 # ==========================================================
 #
 # Plugin   : /info /userinfo /whois

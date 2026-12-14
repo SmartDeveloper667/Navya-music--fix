@@ -12,7 +12,7 @@
 # Command:
 #   /sticker  (reply to a sticker)
 #       -> creates a pack owned by the user with ONLY that single sticker.
-#          Pack title : "<User name> by Artistbots"
+#          Pack title : "<User name> by SMART X MUSIC"
 #       If the user already has a /sticker pack of the same type, the bot
 #       asks:  add to the same pack  /  create a new pack.
 #

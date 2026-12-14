@@ -2,8 +2,9 @@
 # Copyright (c) 2026 ArtistBots
 # All Rights Reserved. 
 #
-# Project      : ArtistBots API Telegram Music Bot
-# Powered By   : Artist
+# Project      : SMART X MUSIC Telegram Music Bot
+# Maintained By : SMART BOY (@SMART_OPll)
+# Brand         : SMART X MUSIC
 # Channel      : https://t.me/artistbots
 #
 # Plugin       : Tag members  (utag / all / mention / tagall + fun tags)

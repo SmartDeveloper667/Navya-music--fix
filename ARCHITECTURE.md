@@ -2,8 +2,8 @@
 
 # 🏗️ Architecture
 
-How **ArtistMusic** works inside.
-Made by **Artist** · [@elevenyts](https://github.com/elevenyts) · [ArtistBots](https://t.me/Artistbots)
+How **SMART X MUSIC** works inside.
+Maintained by **SMART BOY** · [@SMART_OPll](https://t.me/SMART_OPll) · **SMART X MUSIC**
 
 </div>
 
@@ -240,7 +240,7 @@ flowchart LR
 
 <div align="center">
 
-Made with ❤️ by **Artist** · Powered by **ArtistBots**
-[GitHub](https://github.com/elevenyts) · [Channel](https://t.me/Artistbots) · [Support](https://t.me/Elevenytschats)
+Maintained with ❤️ by **SMART BOY** · **SMART X MUSIC**
+[GitHub](https://github.com/SmartDeveloper667/Navya-music--fix) · [Channel](https://t.me/GIRLS_BOYS_DP_STYLISH) · [Support](https://t.me/SMART_MUSIC_SUPPORT)
 
 </div>

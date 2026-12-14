@@ -1,5 +1,7 @@
 # ==========================================================
 # Copyright (c) 2026 ArtistBots
+# Maintained By : SMART BOY (@SMART_OPll)
+# Brand         : SMART X MUSIC
 # Channel : https://t.me/artistbots
 #
 # Message pools used by tagall.py (gm / gn / hi / quotes / shayari)

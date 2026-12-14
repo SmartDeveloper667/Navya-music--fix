@@ -1,9 +1,9 @@
 <div align="center">
 
-# 🤝 Contributing to ArtistMusic
+# 🤝 Contributing to SMART X MUSIC
 
-Thanks for helping make **ArtistMusic** better!
-Made by **Artist** · [@elevenyts](https://github.com/elevenyts) · [ArtistBots](https://t.me/Artistbots)
+Thanks for helping make **SMART X MUSIC** better!
+Maintained by **SMART BOY** · [@SMART_OPll](https://t.me/SMART_OPll) · **SMART X MUSIC**
 
 </div>
 
@@ -11,13 +11,13 @@ Made by **Artist** · [@elevenyts](https://github.com/elevenyts) · [ArtistBots]
 
 ## Ways to help
 
-- 🐛 **Report bugs** — open an [issue](https://github.com/elevenyts/ArtistMusic/issues) with logs and steps to reproduce
+- 🐛 **Report bugs** — open an [issue](https://github.com/SmartDeveloper667/Navya-music--fix/issues) with logs and steps to reproduce
 - 💡 **Suggest features** — explain the problem first, then your idea
 - 🌐 **Translate** — add or improve a language in `ArtistMusic/locales/`
 - 🧩 **Send code** — fix a bug, add a plugin, improve docs
 - 🔐 **Found a security problem?** Do **not** open an issue — read [SECURITY.md](SECURITY.md)
 
-For quick questions, ask in the support group: [@Elevenytschats](https://t.me/Elevenytschats).
+For quick questions, ask in the support group: [@Elevenytschats](https://t.me/SMART_MUSIC_SUPPORT).
 
 ---
 
@@ -35,7 +35,7 @@ For quick questions, ask in the support group: [@Elevenytschats](https://t.me/El
 
 ```bash
 # 1. Fork the repo on GitHub, then clone your fork
-git clone https://github.com/<your-username>/ArtistMusic
+git clone https://github.com/SmartDeveloper667/Navya-music--fix
 cd ArtistMusic
 
 # 2. Create a virtual environment
@@ -173,13 +173,13 @@ Please include:
 
 By contributing, you agree that your work is released under the project's [MIT License](LICENSE).
 Contributors keep credit through Git history and release notes. The original author credit
-(**Artist / ArtistBots**) must stay in all copies.
+Original upstream attribution and license notices for **Artist / ArtistBots** must stay in all copies.
 
 ---
 
 <div align="center">
 
-Made with ❤️ by **Artist** · Powered by **ArtistBots**
-[GitHub](https://github.com/elevenyts) · [Channel](https://t.me/Artistbots) · [Support](https://t.me/Elevenytschats)
+Maintained with ❤️ by **SMART BOY** · **SMART X MUSIC**
+[GitHub](https://github.com/SmartDeveloper667/Navya-music--fix) · [Channel](https://t.me/GIRLS_BOYS_DP_STYLISH) · [Support](https://t.me/SMART_MUSIC_SUPPORT)
 
 </div>

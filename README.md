@@ -1,15 +1,15 @@
 <div align="center">
-<img src="https://raw.githubusercontent.com/smartop9082/ArtistMusic/main/navya_x_music.png" width="100%" alt="NAVYA X MUSIC">
+<img src="https://raw.githubusercontent.com/SmartDeveloper667/Navya-music--fix/main/navya_x_music.png" width="100%" alt="SMART X MUSIC">
 <br>
 <br><br>
 
-[![🤖 BOT - NAVYA X MUSIC](https://img.shields.io/badge/🤖_BOT-NAVYA_X_MUSIC-A960FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/navya_x_musicbot)
+[![🤖 BOT - SMART X MUSIC](https://img.shields.io/badge/🤖_BOT-SMART_X_MUSIC-A960FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/navya_x_musicbot)
 
 [![📢 Telegram Channel](https://img.shields.io/badge/📢_CHANNEL-GIRLS_BOYS_DP_STYLISH-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/GIRLS_BOYS_DP_STYLISH)
 
 [![💬 Support Group](https://img.shields.io/badge/💬_SUPPORT-SMART_MUSIC_SUPPORT-7C3AED?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/SMART_MUSIC_SUPPORT)
 
-[![GitHub](https://img.shields.io/badge/POWERED_BY-NAVYA_X_MUSIC-black?style=for-the-badge&logo=github&logoColor=white)](https://github.com/smartop9082/ArtistMusic)
+[![GitHub](https://img.shields.io/badge/POWERED_BY-SMART_X_MUSIC-black?style=for-the-badge&logo=github&logoColor=white)](https://github.com/SmartDeveloper667/Navya-music--fix)
 
 
 </div>
@@ -20,7 +20,7 @@
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-                   ✦  NAVYA X MUSIC BOT  ✦
+                   ✦  SMART X MUSIC BOT  ✦
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
@@ -43,7 +43,7 @@
 
 ## 〔 ✦ 〕 Overview
 
-> **ArtistMusic** is a next-generation Telegram Voice Chat Music Bot engineered for performance, stability, and scale.
+> **SMART X MUSIC** is a next-generation Telegram Voice Chat Music Bot engineered for performance, stability, and scale.
 > Built on **Pyrogram** · **PyTgCalls** · **MongoDB** — delivering crystal-clear audio with powerful admin tooling, a full group-manager suite, member tagging, sticker-pack tools and multi-language support across global communities.
 
 <br>
@@ -271,7 +271,7 @@ apt update && apt upgrade -y
 apt install python3 python3-pip ffmpeg git -y
 
 # Clone repo
-git clone https://github.com/elevenyts/ArtistMusic
+git clone https://github.com/SmartDeveloper667/Navya-music--fix
 cd ArtistMusic
 
 # Install requirements
@@ -469,8 +469,8 @@ Stop a running tag session.
 
 | Platform | Link |
 |:---:|:---:|
-| 📢 Updates Channel | [Artistbots](https://t.me/Artistbots) |
-| 💬 Support Group | [Elevenytschats](https://t.me/elevenytschats) |
+| 📢 Updates Channel | [SMART X MUSIC](https://t.me/GIRLS_BOYS_DP_STYLISH) |
+| 💬 Support Group | [SMART MUSIC SUPPORT](https://t.me/SMART_MUSIC_SUPPORT) |
 
 </div>
 
@@ -488,8 +488,8 @@ Built on the shoulders of giants:
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-         Made with ❤️  by  Artist  ·  Powered by ArtistBots
-                   © 2026 ArtistMusic · MIT License
+         Made with ❤️ by SMART BOY · SMART X MUSIC
+                   © 2026 SMART X MUSIC · MIT License
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 

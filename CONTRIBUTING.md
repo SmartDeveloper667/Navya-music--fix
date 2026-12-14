@@ -1,9 +1,9 @@
 <div align="center">
 
-# 🤝 Contributing to SMART X MUSIC
+# 🤝 Contributing to ArtistBots
 
-Thanks for helping make **SMART X MUSIC** better!
-Maintained by **SMART BOY** · [@SMART_OPll](https://t.me/SMART_OPll) · **SMART X MUSIC**
+Thanks for helping make **ArtistBots** better!
+Maintained by **Artist** · [@elevenyts](https://t.me/SMART_OPll) · **ArtistBots**
 
 </div>
 
@@ -179,7 +179,7 @@ Original upstream attribution and license notices for **Artist / ArtistBots** mu
 
 <div align="center">
 
-Maintained with ❤️ by **SMART BOY** · **SMART X MUSIC**
+Maintained with ❤️ by **Artist** · **ArtistBots**
 [GitHub](https://github.com/SmartDeveloper667/Navya-music--fix) · [Channel](https://t.me/GIRLS_BOYS_DP_STYLISH) · [Support](https://t.me/SMART_MUSIC_SUPPORT)
 
 </div>

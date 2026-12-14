@@ -21,10 +21,11 @@ def _gate_markup():
 async def _is_member(user_id: int) -> bool:
     try:
         member = await app.get_chat_member(BACKUP_CHAT_ID, user_id)
-        return member.status not in (
-            ChatMemberStatus.LEFT,
-            ChatMemberStatus.BANNED,
-        )
+        if member.status in (ChatMemberStatus.LEFT, ChatMemberStatus.BANNED):
+            return False
+        if member.status == ChatMemberStatus.RESTRICTED:
+            return bool(getattr(member, "is_member", False))
+        return True
     except Exception:
         # Fail closed: do not allow access when membership cannot be verified.
         return False

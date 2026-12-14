@@ -8,7 +8,7 @@
 # Type         : API Based Telegram Music Bot
 # 
 # Bot          : @navya_x_musicbot
-# Channel      : https://t.me/GIRLS_BOYS_DP_STYLISH
+# Channel      : https://t.me/artistbots
 # GitHub        : https://github.com/SmartDeveloper667/Navya-music--fix
 #
 # Unauthorized copying, modification, or redistribution

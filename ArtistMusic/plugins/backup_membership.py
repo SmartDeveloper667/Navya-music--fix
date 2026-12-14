@@ -52,20 +52,3 @@ async def backup_membership_gate(_, message):
     raise StopPropagation
 
 
-@app.on_callback_query(filters.regex("^backup_verify$"), group=-1)
-async def backup_membership_verify(_, query):
-    if not query.from_user:
-        return await query.answer("Unable to verify your account.", show_alert=True)
-
-    if await _is_member(query.from_user.id):
-        await query.answer("✅ Membership verified! Ab command dobara bhejein.")
-        try:
-            await query.message.delete()
-        except Exception:
-            pass
-        return
-
-    await query.answer(
-        "❌ Aapne backup group join nahi kiya. Pehle JOIN karein, phir VERIFY dabayein.",
-        show_alert=True,
-    )

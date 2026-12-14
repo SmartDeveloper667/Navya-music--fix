@@ -2,6 +2,7 @@
 # This module is loaded automatically by ArtistMusic.plugins.
 
 from pyrogram import filters, types
+from pyrogram.enums import ButtonStyle
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from ArtistMusic import app
@@ -16,8 +17,8 @@ PROMO_TEXT = (
 
 PROMO_BUTTONS = InlineKeyboardMarkup(
     [
-        [InlineKeyboardButton("💚 🎧 START NAIRA", url=NAIRA_BOT)],
-        [InlineKeyboardButton("💚 ➕ ADD TO GROUP", url=NAIRA_BOT + "?startgroup=true")],
+        [InlineKeyboardButton("🎧 START NAIRA", url=NAIRA_BOT, style=ButtonStyle.SUCCESS)],
+        [InlineKeyboardButton("➕ ADD TO GROUP", url=NAIRA_BOT + "?startgroup=true", style=ButtonStyle.SUCCESS)],
     ]
 )
 

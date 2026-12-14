@@ -3,7 +3,7 @@
 # 🏗️ Architecture
 
 How **ArtistMusic** works inside.
-Made by **Artist** · [@elevenyts](https://github.com/elevenyts) · [ArtistBots](https://t.me/Artistbots)
+Made by **Artist** · [@elevenyts](https://t.me/elevenyts) · [ArtistBots](https://t.me/Artistbots)
 
 </div>
 
@@ -241,6 +241,6 @@ flowchart LR
 <div align="center">
 
 Made with ❤️ by **Artist** · Powered by **ArtistBots**
-[GitHub](https://github.com/elevenyts) · [Channel](https://t.me/Artistbots) · [Support](https://t.me/Elevenytschats)
+[GitHub](https://t.me/elevenyts) · [Channel](https://t.me/Artistbots) · [Support](https://t.me/Elevenytschats)
 
 </div>

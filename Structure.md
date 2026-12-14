@@ -2,8 +2,8 @@
 
 # 🗂️ Project Structure
 
-Where everything lives in **ArtistMusic**.
-Made by **Artist** · [@elevenyts](https://t.me/elevenyts) · [ArtistBots](https://t.me/Artistbots)
+Where everything lives in **SMART X MUSIC**.
+Made by **SMART BOY** · [@SMART_OPll](https://t.me/SMART_OPll) · [SMART X MUSIC](https://t.me/GIRLS_BOYS_DP_STYLISH)
 
 </div>
 
@@ -150,7 +150,7 @@ Add a new one as described in [CONTRIBUTING.md](CONTRIBUTING.md#translations).
 
 <div align="center">
 
-Made with ❤️ by **Artist** · Powered by **ArtistBots**
-[GitHub](https://t.me/elevenyts) · [Channel](https://t.me/Artistbots) · [Support](https://t.me/Elevenytschats)
+Made with ❤️ by **SMART BOY** · Powered by **SMART X MUSIC**
+[Owner](https://t.me/SMART_OPll) · [Channel](https://t.me/GIRLS_BOYS_DP_STYLISH) · [Support](https://t.me/SMART_MUSIC_SUPPORT)
 
 </div>

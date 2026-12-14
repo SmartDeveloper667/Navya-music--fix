@@ -10,7 +10,7 @@ from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from ArtistMusic import app
 
 NAIRA_BOT = "https://t.me/naira_x_music_bot"
-NAIRA_IMAGE = getenv("NAIRA_IMG", "").strip()
+NAIRA_IMAGE = getenv("NAIRA_IMG", "https://PurviBox.vercel.app/1797239521050.jpg").strip()
 PROMO_TEXT = (
     "💗 **NAIRA X MUSIC BOT** 💗\n\n"
     "🎧 Music aur voice chat ka maza lijiye!\n"
@@ -32,7 +32,7 @@ PROMO_BUTTONS = InlineKeyboardMarkup(
     & (filters.private | filters.group | filters.channel)
 )
 async def naira_promotion(_, message: types.Message):
-    """Send Naira X Music promotion without the old SMART X MUSIC image."""
+    """Send Naira X Music promotion with its dedicated image."""
     if NAIRA_IMAGE:
         await message.reply_photo(
             photo=NAIRA_IMAGE,

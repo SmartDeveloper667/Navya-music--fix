@@ -117,11 +117,10 @@ async def start(_, message: types.Message):
 
     if not await _backup_membership_ok(message.from_user.id):
         return await message.reply_text(
-            "🔒 **BACKUP JOIN REQUIRED**\n\n"
+            " <b>🔒 BACKUP JOIN REQUIRED</b>\n\n"
             "Navya Music Bot use karne ke liye pehle backup group join karein. "
             "Join karne ke baad VERIFY dabayein.",
             reply_markup=_backup_join_markup(),
-            disable_web_page_preview=True,
         )
 
     if message.from_user.id in app.bl_users and message.from_user.id not in db.notified:

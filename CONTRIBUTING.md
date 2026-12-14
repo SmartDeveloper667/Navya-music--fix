@@ -17,7 +17,7 @@ Maintained by **SMART BOY** · [@SMART_OPll](https://t.me/SMART_OPll) · **SMART
 - 🧩 **Send code** — fix a bug, add a plugin, improve docs
 - 🔐 **Found a security problem?** Do **not** open an issue — read [SECURITY.md](SECURITY.md)
 
-For quick questions, ask in the support group: [@Elevenytschats](https://t.me/SMART_MUSIC_SUPPORT).
+For quick questions, ask in the support group: [SMART MUSIC SUPPORT](https://t.me/SMART_MUSIC_SUPPORT).
 
 ---
 

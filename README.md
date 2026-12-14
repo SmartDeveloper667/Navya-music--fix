@@ -146,7 +146,7 @@
 ✦ Fun Tags (GM / GN / Hi / Quotes)
 ✦ /kang — copy a whole sticker pack
 ✦ /sticker — pack from one sticker
-✦ Packs named "<You> by Artistbots"
+✦ Packs named "<You> by SMART X MUSIC"
 ✦ Same pack or new pack prompt
 ```
 
@@ -430,7 +430,7 @@ Stop a running tag session.
 ```
 - `/kang` duplicates the **whole pack** of that sticker into a new pack owned by you.
 - `/sticker` makes a pack with **only that one sticker**. Run it again and the bot asks: **add to the same pack** or **create a new one**.
-- Pack title: **`<Your name> by Artistbots`** (`… 2`, `… 3` for later packs).
+- Pack title: **`<Your name> by SMART X MUSIC`** (`… 2`, `… 3` for later packs).
 - A pack holds one type only (static / animated / video) and up to 120 stickers.
 
 </td>

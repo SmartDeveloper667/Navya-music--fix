@@ -1,5 +1,7 @@
 # ==========================================================
 # Copyright (c) 2026 ArtistBots
+# Maintained By : SMART BOY (@SMART_OPll)
+# Brand         : SMART X MUSIC
 # All Rights Reserved.
 #
 # Project      : ArtistBots API Telegram Music Bot

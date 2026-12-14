@@ -180,7 +180,7 @@ Independent of the music engine. Each file registers its own commands and only n
 - **Tagging** — 6 hidden emoji mentions per message; on `FloodWait` it waits, resends the **same** batch (nobody is skipped), then slows down.
 - **Welcome card / text images** — `_textimg.py` renders names with large Unicode fonts so any script displays correctly; welcome cards can be animated (needs FFmpeg).
 - **VC log** — watches voice-chat participants and posts join/leave/removed alerts, queued per chat and de-duplicated.
-- **Stickers** — `/kang` copies a whole pack, `/sticker` builds a pack from one sticker, titled `<Name> by Artistbots`.
+- **Stickers** — `/kang` copies a whole pack, `/sticker` builds a pack from one sticker, titled `<Name> by SMART X MUSIC`.
 
 ---
 

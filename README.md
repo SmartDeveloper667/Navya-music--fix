@@ -7,9 +7,9 @@
 
 [![📢 Telegram Channel](https://img.shields.io/badge/📢_CHANNEL-GIRLS_BOYS_DP_STYLISH-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/GIRLS_BOYS_DP_STYLISH)
 
-[![💬 Support Group](https://img.shields.io/badge/💬_SUPPORT-Elevenytschats-7C3AED?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/SMART_MUSIC_SUPPORT)
+[![💬 Support Group](https://img.shields.io/badge/💬_SUPPORT-SMART_MUSIC_SUPPORT-7C3AED?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/SMART_MUSIC_SUPPORT)
 
-[![GitHub](https://img.shields.io/badge/POWERED_BY-SMART_X_MUSIC-black?style=for-the-badge&logo=github&logoColor=white)](https://github.com/smartop9082/ArtistMusic)
+[![GitHub](https://img.shields.io/badge/POWERED_BY-NAVYA_X_MUSIC-black?style=for-the-badge&logo=github&logoColor=white)](https://github.com/smartop9082/ArtistMusic)
 
 
 </div>
@@ -469,7 +469,7 @@ Stop a running tag session.
 
 | Platform | Link |
 |:---:|:---:|
-| 📢 Updates Channel | [ArtistBots](https://t.me/GIRLS_BOYS_DP_STYLISH) |
+| 📢 Updates Channel | [Artistbots](https://t.me/Artistbots) |
 | 💬 Support Group | [SMART MUSIC SUPPORT](https://t.me/SMART_MUSIC_SUPPORT) |
 
 </div>

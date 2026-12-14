@@ -241,6 +241,6 @@ flowchart LR
 <div align="center">
 
 Made with ❤️ by **Artist** · Powered by **ArtistBots**
-[GitHub](https://github.com/SmartDeveloper667/Navya-music--fix) · [Channel](https://t.me/artistbots) · [Support](https://t.me/Elevenytschats)
+[GitHub](https://github.com/elevenyts) · [Channel](https://t.me/Artistbots) · [Support](https://t.me/Elevenytschats)
 
 </div>

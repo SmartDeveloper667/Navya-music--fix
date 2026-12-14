@@ -3,7 +3,7 @@
 # 🤝 Contributing to ArtistBots
 
 Thanks for helping make **ArtistBots** better!
-Maintained by **Artist** · [@elevenyts](https://t.me/SMART_OPll) · **ArtistBots**
+Maintained by **Artist** · [@elevenyts](https://t.me/elevenyts) · **ArtistBots**
 
 </div>
 
@@ -17,7 +17,7 @@ Maintained by **Artist** · [@elevenyts](https://t.me/SMART_OPll) · **ArtistBot
 - 🧩 **Send code** — fix a bug, add a plugin, improve docs
 - 🔐 **Found a security problem?** Do **not** open an issue — read [SECURITY.md](SECURITY.md)
 
-For quick questions, ask in the support group: [SMART MUSIC SUPPORT](https://t.me/SMART_MUSIC_SUPPORT).
+For quick questions, ask in the support group: [SMART MUSIC SUPPORT](https://t.me/Elevenytschats).
 
 ---
 
@@ -180,6 +180,6 @@ Original upstream attribution and license notices for **Artist / ArtistBots** mu
 <div align="center">
 
 Maintained with ❤️ by **Artist** · **ArtistBots**
-[GitHub](https://github.com/SmartDeveloper667/Navya-music--fix) · [Channel](https://t.me/GIRLS_BOYS_DP_STYLISH) · [Support](https://t.me/SMART_MUSIC_SUPPORT)
+[GitHub](https://github.com/SmartDeveloper667/Navya-music--fix) · [Channel](https://t.me/artistbots) · [Support](https://t.me/Elevenytschats)
 
 </div>

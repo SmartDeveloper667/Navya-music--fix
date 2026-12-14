@@ -53,6 +53,25 @@ def _backup_join_markup():
     )
 
 
+@app.on_callback_query(filters.regex("^backup_verify$"))
+async def backup_membership_verify(_, query: types.CallbackQuery):
+    if not query.from_user:
+        return await query.answer("Unable to verify your account.", show_alert=True)
+
+    if await _backup_membership_ok(query.from_user.id):
+        await query.answer("✅ Membership verified! Ab /start dobara bhejein.")
+        try:
+            await query.message.delete()
+        except Exception:
+            pass
+        return
+
+    await query.answer(
+        "❌ Backup group join nahi hua. JOIN karein, phir VERIFY dabayein.",
+        show_alert=True,
+    )
+
+
 @app.on_message(filters.command(["help"]) & filters.private & ~app.bl_users)
 @lang.language()
 async def _help(_, m: types.Message):

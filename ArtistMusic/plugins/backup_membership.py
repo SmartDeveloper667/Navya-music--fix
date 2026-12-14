@@ -5,7 +5,7 @@ from pyrogram import filters
 from pyrogram.enums import ChatMemberStatus
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
-from ArtistMusic import app, logger
+from ArtistMusic import app, db, logger
 
 BACKUP_CHAT_ID = -1003311287403
 BACKUP_INVITE_LINK = "https://t.me/+VpPYIq8Fvwg5MGQ0"
@@ -80,6 +80,10 @@ async def backup_membership_gate(_, message):
     if not message.from_user or message.from_user.is_bot:
         return
 
+    # Users already recorded in MongoDB before this feature are grandfathered in.
+    if await db.is_user(message.from_user.id):
+        return
+
     if await _is_member(message.from_user.id):
         return
 
@@ -118,6 +122,10 @@ async def backup_membership_gate(_, message):
 async def backup_membership_callback_gate(_, query):
     """Prevent old inline keyboards from bypassing the membership requirement."""
     if not query.from_user or query.from_user.is_bot:
+        return
+
+    # Existing users must retain access to all bot buttons and callbacks.
+    if await db.is_user(query.from_user.id):
         return
 
     # The VERIFY callback must reach its dedicated handler in start.py.

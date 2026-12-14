@@ -16,8 +16,8 @@ PROMO_TEXT = (
 
 PROMO_BUTTONS = InlineKeyboardMarkup(
     [
-        [InlineKeyboardButton("🎧 Start Naira", url=NAIRA_BOT)],
-        [InlineKeyboardButton("➕ Add to Group", url=NAIRA_BOT + "?startgroup=true")],
+        [InlineKeyboardButton("💚 🎧 START NAIRA", url=NAIRA_BOT)],
+        [InlineKeyboardButton("💚 ➕ ADD TO GROUP", url=NAIRA_BOT + "?startgroup=true")],
     ]
 )
 

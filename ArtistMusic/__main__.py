@@ -7,8 +7,8 @@
 # Brand         : SMART X MUSIC
 # Type         : API Based Telegram Music Bot
 #
-# Bot          : @ArtistApibot
-# Channel      : https://t.me/artistbots
+# Bot          : @navya_x_musicbot
+# Channel      : https://t.me/GIRLS_BOYS_DP_STYLISH
 # GitHub        : https://github.com/SmartDeveloper667/Navya-music--fix
 #
 # Unauthorized copying, modification, or redistribution
@@ -145,12 +145,12 @@ async def main():
                 importlib.import_module(f"ArtistMusic.plugins.{module}")
             except Exception as e:
                 logger.error(f"Failed to load plugin {module}: {e}", exc_info=True)
-        # Artistbots group-manager modules (ArtistMusic/Artistbots/)
+        # SMART X MUSIC group-manager modules (ArtistMusic/Artistbots/)
         for module in artistbots_modules:
             try:
                 importlib.import_module(f"ArtistMusic.Artistbots.{module}")
             except Exception as e:
-                logger.error(f"Failed to load Artistbots module {module}: {e}", exc_info=True)
+                logger.error(f"Failed to load group-manager module {module}: {e}", exc_info=True)
         # Validate the compulsory backup group after all plugins are registered.
         try:
             from ArtistMusic.plugins.backup_membership import validate_backup_group

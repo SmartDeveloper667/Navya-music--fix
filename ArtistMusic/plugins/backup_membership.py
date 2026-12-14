@@ -1,4 +1,4 @@
-# SMART X MUSIC | Maintained by SMART BOY (@SMART_OPll)
+# ArtistBots | Maintained by Artist (@elevenyts)
 # Backup-group membership gate for all incoming user messages.
 import logging
 

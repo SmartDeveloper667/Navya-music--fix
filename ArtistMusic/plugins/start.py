@@ -31,21 +31,28 @@ BACKUP_INVITE_LINK = "https://t.me/+VpPYIq8Fvwg5MGQ0"
 
 
 async def _backup_membership_ok(user_id: int) -> bool:
+    """Allow a member or a user whose backup-group join request is pending."""
     try:
         member = await app.get_chat_member(BACKUP_CHAT_ID, user_id)
         status = member.status
-        if status in (ChatMemberStatus.LEFT, ChatMemberStatus.BANNED):
-            return False
+        if status in (ChatMemberStatus.MEMBER, ChatMemberStatus.ADMINISTRATOR, ChatMemberStatus.OWNER):
+            return True
         if status == ChatMemberStatus.RESTRICTED:
             return bool(getattr(member, "is_member", False))
-        return status in (
-            ChatMemberStatus.MEMBER,
-            ChatMemberStatus.ADMINISTRATOR,
-            ChatMemberStatus.OWNER,
-        )
     except Exception:
-        # Do not silently allow access if Telegram cannot verify membership.
-        return False
+        pass
+
+    try:
+        requests = app.get_chat_join_requests(
+            BACKUP_CHAT_ID, limit=100, query=str(user_id)
+        )
+        async for request in requests:
+            requester = getattr(request, "user", None)
+            if requester and requester.id == user_id:
+                return True
+    except Exception:
+        pass
+    return False
 
 
 def _backup_join_markup():
@@ -119,7 +126,7 @@ async def start(_, message: types.Message):
         return await message.reply_text(
             " <b>🔒 BACKUP JOIN REQUIRED</b>\n\n"
             "Navya Music Bot use karne ke liye pehle backup group join karein. "
-            "Join karne ke baad VERIFY dabayein.",
+            "Join request bhejne ke baad VERIFY dabayein.",
             reply_markup=_backup_join_markup(),
         )
 

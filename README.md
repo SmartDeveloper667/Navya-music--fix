@@ -1,9 +1,9 @@
 <div align="center">
-<img src="https://raw.githubusercontent.com/SmartDeveloper667/Navya-music--fix/main/navya_x_music.png" width="100%" alt="SMART X MUSIC">
+<img src="https://raw.githubusercontent.com/SmartDeveloper667/Navya-music--fix/main/navya_x_music.png" width="100%" alt="ArtistBots">
 <br>
 <br><br>
 
-[![🤖 BOT - SMART X MUSIC](https://img.shields.io/badge/🤖_BOT-SMART_X_MUSIC-A960FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/navya_x_musicbot)
+[![🤖 BOT - ArtistBots](https://img.shields.io/badge/🤖_BOT-SMART_X_MUSIC-A960FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/navya_x_musicbot)
 
 [![📢 Telegram Channel](https://img.shields.io/badge/📢_CHANNEL-GIRLS_BOYS_DP_STYLISH-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/GIRLS_BOYS_DP_STYLISH)
 
@@ -20,7 +20,7 @@
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-                   ✦  SMART X MUSIC BOT  ✦
+                   ✦  ArtistBots BOT  ✦
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
@@ -43,7 +43,7 @@
 
 ## 〔 ✦ 〕 Overview
 
-> **SMART X MUSIC** is a next-generation Telegram Voice Chat Music Bot engineered for performance, stability, and scale.
+> **ArtistBots** is a next-generation Telegram Voice Chat Music Bot engineered for performance, stability, and scale.
 > Built on **Pyrogram** · **PyTgCalls** · **MongoDB** — delivering crystal-clear audio with powerful admin tooling, a full group-manager suite, member tagging, sticker-pack tools and multi-language support across global communities.
 
 <br>
@@ -146,7 +146,7 @@
 ✦ Fun Tags (GM / GN / Hi / Quotes)
 ✦ /kang — copy a whole sticker pack
 ✦ /sticker — pack from one sticker
-✦ Packs named "<You> by SMART X MUSIC"
+✦ Packs named "<You> by ArtistBots"
 ✦ Same pack or new pack prompt
 ```
 
@@ -430,7 +430,7 @@ Stop a running tag session.
 ```
 - `/kang` duplicates the **whole pack** of that sticker into a new pack owned by you.
 - `/sticker` makes a pack with **only that one sticker**. Run it again and the bot asks: **add to the same pack** or **create a new one**.
-- Pack title: **`<Your name> by SMART X MUSIC`** (`… 2`, `… 3` for later packs).
+- Pack title: **`<Your name> by ArtistBots`** (`… 2`, `… 3` for later packs).
 - A pack holds one type only (static / animated / video) and up to 120 stickers.
 
 </td>
@@ -469,7 +469,7 @@ Stop a running tag session.
 
 | Platform | Link |
 |:---:|:---:|
-| 📢 Updates Channel | [SMART X MUSIC](https://t.me/GIRLS_BOYS_DP_STYLISH) |
+| 📢 Updates Channel | [ArtistBots](https://t.me/GIRLS_BOYS_DP_STYLISH) |
 | 💬 Support Group | [SMART MUSIC SUPPORT](https://t.me/SMART_MUSIC_SUPPORT) |
 
 </div>
@@ -488,8 +488,8 @@ Built on the shoulders of giants:
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-         Made with ❤️ by SMART BOY · SMART X MUSIC
-                   © 2026 SMART X MUSIC · MIT License
+         Made with ❤️ by Artist · ArtistBots
+                   © 2026 ArtistBots · MIT License
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 

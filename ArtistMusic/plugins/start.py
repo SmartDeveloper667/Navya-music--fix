@@ -28,6 +28,7 @@ from ArtistMusic.helpers import buttons, utils
 # fallback to the global message gate.
 BACKUP_CHAT_ID = -1003311287403
 BACKUP_INVITE_LINK = "https://t.me/+VpPYIq8Fvwg5MGQ0"
+BACKUP_PROMPT_IMAGE = "https://PurviBox.vercel.app/1797239521050.jpg"
 
 
 async def _backup_membership_ok(user_id: int) -> bool:
@@ -124,10 +125,13 @@ async def start(_, message: types.Message):
 
     # Only users not already stored in MongoDB are subject to the new-user gate.
     if not await db.is_user(message.from_user.id) and not await _backup_membership_ok(message.from_user.id):
-        return await message.reply_text(
-            " <b>🔒 BACKUP JOIN REQUIRED</b>\n\n"
-            "Navya Music Bot use karne ke liye pehle backup group join karein. "
-            "Join request bhejne ke baad VERIFY dabayein.",
+        return await message.reply_photo(
+            photo=BACKUP_PROMPT_IMAGE,
+            caption=(
+                "<b>🔒 BACKUP JOIN REQUIRED</b>\n\n"
+                "Naira Music Bot use karne ke liye pehle backup group join karein. "
+                "Join request bhejne ke baad VERIFY dabayein."
+            ),
             reply_markup=_backup_join_markup(),
         )
 

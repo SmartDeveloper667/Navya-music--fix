@@ -39,9 +39,8 @@ async def _backup_membership_ok(user_id: int) -> bool:
         if status == ChatMemberStatus.RESTRICTED:
             return bool(getattr(member, "is_member", False))
         return True
-    except Exception as exc:
+    except Exception:
         # Do not silently allow access if Telegram cannot verify membership.
-        app.logger.warning("Backup membership verification failed: %s", exc)
         return False
 
 
@@ -95,7 +94,7 @@ async def start(_, message: types.Message):
 
     if not await _backup_membership_ok(message.from_user.id):
         return await message.reply_text(
-            "🔒 **BACKUP JOIN REQUIRED**\\n\\n"
+            "🔒 **BACKUP JOIN REQUIRED**\n\n"
             "Navya Music Bot use karne ke liye pehle backup group join karein. "
             "Join karne ke baad VERIFY dabayein.",
             reply_markup=_backup_join_markup(),

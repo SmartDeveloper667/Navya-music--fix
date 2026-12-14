@@ -1,7 +1,7 @@
 # ==========================================================
 # Copyright (c) 2026 ArtistBots
-# Maintained By : SMART BOY (@SMART_OPll)
-# Brand         : SMART X MUSIC
+# Maintained By : Artist (@elevenyts)
+# Brand         : ArtistBots
 # All Rights Reserved.
 #
 # Project      : ArtistBots API Telegram Music Bot
@@ -14,7 +14,7 @@
 # Command:
 #   /sticker  (reply to a sticker)
 #       -> creates a pack owned by the user with ONLY that single sticker.
-#          Pack title : "<User name> by SMART X MUSIC"
+#          Pack title : "<User name> by ArtistBots"
 #       If the user already has a /sticker pack of the same type, the bot
 #       asks:  add to the same pack  /  create a new pack.
 #

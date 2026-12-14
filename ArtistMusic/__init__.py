@@ -7,9 +7,9 @@
 # Brand         : ArtistBots
 # Type         : API Based Telegram Music Bot
 # 
-# Bot          : @navya_x_musicbot
+# Bot          : @ArtistApibot
 # Channel      : https://t.me/artistbots
-# GitHub        : https://github.com/SmartDeveloper667/Navya-music--fix
+# GitHub        : https://github.com/elevenyts/ArtistMusic
 #
 # Unauthorized copying, modification, or redistribution
 # of this source code without permission is prohibited.

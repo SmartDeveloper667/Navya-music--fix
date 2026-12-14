@@ -83,11 +83,25 @@ async def backup_membership_gate(_, message):
     if await _is_member(message.from_user.id):
         return
 
+    # Delete the user's message so it cannot be processed or remain visible.
     try:
-        await message.reply_text(
-            "<b>🔒 BACKUP JOIN REQUIRED</b>\n\n"
-            "Navya Music Bot use karne ke liye pehle backup group join karein. "
-            "Join request bhejne ke baad VERIFY dabayein.",
+        await message.delete()
+    except Exception:
+        logger.exception(
+            "Could not delete pre-request message | user_id=%s | chat_id=%s",
+            message.from_user.id,
+            message.chat.id,
+        )
+
+    # Send a fresh prompt because the original message has been deleted.
+    try:
+        await app.send_message(
+            chat_id=message.chat.id,
+            text=(
+                "<b>🔒 BACKUP JOIN REQUIRED</b>\n\n"
+                "Navya Music Bot use karne ke liye pehle backup group mein "
+                "join request bhejein. Request bhejne ke baad VERIFY dabayein."
+            ),
             reply_markup=_gate_markup(),
         )
     except Exception:

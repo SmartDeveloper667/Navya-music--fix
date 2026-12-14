@@ -1,9 +1,9 @@
 <div align="center">
 
-# 🤝 Contributing to ArtistBots
+# 🤝 Contributing to ArtistMusic
 
-Thanks for helping make **ArtistBots** better!
-Maintained by **Artist** · [@elevenyts](https://t.me/elevenyts) · **ArtistBots**
+Thanks for helping make **ArtistMusic** better!
+Made by **Artist** · [@elevenyts](https://github.com/elevenyts) · [ArtistBots](https://t.me/Artistbots)
 
 </div>
 
@@ -179,7 +179,7 @@ Original upstream attribution and license notices for **Artist / ArtistBots** mu
 
 <div align="center">
 
-Maintained with ❤️ by **Artist** · **ArtistBots**
+Made with ❤️ by **Artist** · Powered by **ArtistBots**
 [GitHub](https://github.com/SmartDeveloper667/Navya-music--fix) · [Channel](https://t.me/artistbots) · [Support](https://t.me/Elevenytschats)
 
 </div>

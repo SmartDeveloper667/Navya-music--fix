@@ -2,13 +2,13 @@
 # Copyright (c) 2026 ArtistBots
 # All Rights Reserved.
 # 
-# Project      : SMART X MUSIC Telegram Music Bot
-# Maintained By : SMART BOY (@SMART_OPll)
-# Brand         : SMART X MUSIC
+# Project      : ArtistBots Telegram Music Bot
+# Maintained By : Artist (@elevenyts)
+# Brand         : ArtistBots
 # Type         : API Based Telegram Music Bot
 #
 # Bot          : @navya_x_musicbot
-# Channel      : https://t.me/GIRLS_BOYS_DP_STYLISH
+# Channel      : https://t.me/artistbots
 # GitHub        : https://github.com/SmartDeveloper667/Navya-music--fix
 #
 # Unauthorized copying, modification, or redistribution
@@ -145,7 +145,7 @@ async def main():
                 importlib.import_module(f"ArtistMusic.plugins.{module}")
             except Exception as e:
                 logger.error(f"Failed to load plugin {module}: {e}", exc_info=True)
-        # SMART X MUSIC group-manager modules (ArtistMusic/Artistbots/)
+        # ArtistBots group-manager modules (ArtistMusic/Artistbots/)
         for module in artistbots_modules:
             try:
                 importlib.import_module(f"ArtistMusic.Artistbots.{module}")

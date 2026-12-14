@@ -1,5 +1,5 @@
 # Backup-group membership gate for all incoming user messages.
-from pyrogram import filters, StopPropagation
+from pyrogram import filters
 from pyrogram.enums import ChatMemberStatus
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
@@ -49,6 +49,6 @@ async def backup_membership_gate(_, message):
         )
     except Exception:
         pass
-    raise StopPropagation
+    message.stop_propagation()
 
 

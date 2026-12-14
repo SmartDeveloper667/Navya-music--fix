@@ -3,7 +3,7 @@
 import logging
 
 from pyrogram import filters
-from pyrogram.enums import ChatMemberStatus
+from pyrogram.enums import ButtonStyle, ChatMemberStatus
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from ArtistMusic import app, db, logger
@@ -16,7 +16,7 @@ BACKUP_PROMPT_IMAGE = "https://PurviBox.vercel.app/1797239521050.jpg"
 def _gate_markup():
     return InlineKeyboardMarkup(
         [
-            [InlineKeyboardButton("💚 JOIN BACKUP GROUP", url=BACKUP_INVITE_LINK, style="success")],
+            [InlineKeyboardButton("💚 JOIN BACKUP GROUP", url=BACKUP_INVITE_LINK, style=ButtonStyle.SUCCESS)],
             [InlineKeyboardButton("💚 VERIFY", callback_data="backup_verify", style="success")],
         ]
     )

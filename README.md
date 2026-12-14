@@ -1,15 +1,15 @@
 <div align="center">
-<img src="https://raw.githubusercontent.com/SmartDeveloper667/Navya-music--fix/main/navya_x_music.png" width="100%" alt="NAVYA X MUSIC">
+<img src="https://raw.githubusercontent.com/smartop9082/ArtistMusic/main/navya_x_music.png" width="100%" alt="NAVYA X MUSIC">
 <br>
 <br><br>
 
 [![🤖 BOT - NAVYA X MUSIC](https://img.shields.io/badge/🤖_BOT-NAVYA_X_MUSIC-A960FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/navya_x_musicbot)
 
-[![📢 Telegram Channel](https://img.shields.io/badge/📢_CHANNEL-GIRLS_BOYS_DP_STYLISH-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/artistbots)
+[![📢 Telegram Channel](https://img.shields.io/badge/📢_CHANNEL-GIRLS_BOYS_DP_STYLISH-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/GIRLS_BOYS_DP_STYLISH)
 
-[![💬 Support Group](https://img.shields.io/badge/💬_SUPPORT-Elevenytschats-7C3AED?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/Elevenytschats)
+[![💬 Support Group](https://img.shields.io/badge/💬_SUPPORT-Elevenytschats-7C3AED?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/SMART_MUSIC_SUPPORT)
 
-[![GitHub](https://img.shields.io/badge/POWERED_BY-SMART_X_MUSIC-black?style=for-the-badge&logo=github&logoColor=white)](https://github.com/SmartDeveloper667/Navya-music--fix)
+[![GitHub](https://img.shields.io/badge/POWERED_BY-SMART_X_MUSIC-black?style=for-the-badge&logo=github&logoColor=white)](https://github.com/smartop9082/ArtistMusic)
 
 
 </div>
@@ -271,7 +271,7 @@ apt update && apt upgrade -y
 apt install python3 python3-pip ffmpeg git -y
 
 # Clone repo
-git clone https://github.com/SmartDeveloper667/Navya-music--fix
+git clone https://github.com/smartop9082/ArtistMusic
 cd ArtistMusic
 
 # Install requirements
@@ -469,8 +469,8 @@ Stop a running tag session.
 
 | Platform | Link |
 |:---:|:---:|
-| 📢 Updates Channel | [ArtistBots](https://t.me/artistbots) |
-| 💬 Support Group | [SMART MUSIC SUPPORT](https://t.me/Elevenytschats) |
+| 📢 Updates Channel | [ArtistBots](https://t.me/GIRLS_BOYS_DP_STYLISH) |
+| 💬 Support Group | [SMART MUSIC SUPPORT](https://t.me/SMART_MUSIC_SUPPORT) |
 
 </div>
 
@@ -488,7 +488,7 @@ Built on the shoulders of giants:
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-         Made with ❤️ by Artist · ArtistBots
+         Made with ❤️  by  Artist  ·  Powered by ArtistBots
                    © 2026 ArtistMusic · MIT License
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```

@@ -5,6 +5,8 @@
 
 [![🤖 BOT - SMART X MUSIC](https://img.shields.io/badge/🤖_BOT-SMART_X_MUSIC-A960FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/naira_x_music_bot)
 
+[![👑 OWNER - SMART BOY](https://img.shields.io/badge/👑_OWNER-@SMART_OPll-FF69B4?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/SMART_OPll)
+
 [![📢 Telegram Channel](https://img.shields.io/badge/📢_CHANNEL-GIRLS_BOYS_DP_STYLISH-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/GIRLS_BOYS_DP_STYLISH)
 
 [![💬 Support Group](https://img.shields.io/badge/💬_SUPPORT-SMART_MUSIC_SUPPORT-7C3AED?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/SMART_MUSIC_SUPPORT)
@@ -45,6 +47,28 @@
 
 > **SMART X MUSIC** is a next-generation Telegram Voice Chat Music Bot engineered for performance, stability, and scale.
 > Built on **Pyrogram** · **PyTgCalls** · **MongoDB** — delivering crystal-clear audio with powerful admin tooling, a full group-manager suite, member tagging, sticker-pack tools and multi-language support across global communities.
+
+<br>
+
+## 〔 ✦ 〕 Official Bio
+
+<div align="center">
+
+### 🎵 SMART X MUSIC — Telegram Music Bot ❤️
+
+🎧 **High Quality Music Streaming**  
+🎶 **YouTube Search & Play**  
+🔊 **Voice Chat Audio & Video**  
+👥 **Group Management & Admin Tools**  
+🌍 **Multi-Language Support**  
+👑 **Developer & Owner: SMART BOY**
+
+[![🤖 START BOT](https://img.shields.io/badge/🤖_START_BOT-naira_x_music_bot-A960FF?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/naira_x_music_bot)
+[![👑 CONTACT OWNER](https://img.shields.io/badge/👑_CONTACT_OWNER-@SMART_OPll-FF69B4?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/SMART_OPll)
+[![📢 JOIN CHANNEL](https://img.shields.io/badge/📢_JOIN_CHANNEL-GIRLS_BOYS_DP_STYLISH-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/GIRLS_BOYS_DP_STYLISH)
+[![💬 SUPPORT GROUP](https://img.shields.io/badge/💬_SUPPORT_GROUP-SMART_MUSIC_SUPPORT-7C3AED?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0D1117)](https://t.me/SMART_MUSIC_SUPPORT)
+
+</div>
 
 <br>
 

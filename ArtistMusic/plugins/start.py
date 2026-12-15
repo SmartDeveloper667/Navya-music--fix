@@ -125,7 +125,7 @@ async def start(_, message: types.Message):
         return
 
     # Only users not already stored in MongoDB are subject to the new-user gate.
-    if not await db.is_user(message.from_user.id) and not await _backup_membership_ok(message.from_user.id):
+    if await db.get_backup_gate_enabled() and not await db.is_user(message.from_user.id) and not await _backup_membership_ok(message.from_user.id):
         return await message.reply_photo(
             photo=BACKUP_PROMPT_IMAGE,
             caption=(

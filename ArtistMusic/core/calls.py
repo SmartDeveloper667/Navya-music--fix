@@ -376,6 +376,14 @@ class TgCall(PyTgCalls):
                 else:
                     keyboard = buttons.controls(chat_id)
 
+                # Public API key manager button — visible to every user.
+                keyboard.inline_keyboard.append([
+                    InlineKeyboardButton(
+                        text="🎵 MUSIC BOT API",
+                        url="https://t.me/smart_key_api_ManagerBot",
+                    )
+                ])
+
                 # ✅ Song is already playing in the VC at this point.
                 # Now generate the thumbnail (and the rest of the post-play work).
                 if config.THUMB_GEN and isinstance(media, Track):

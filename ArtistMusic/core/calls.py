@@ -640,17 +640,8 @@ class TgCall(PyTgCalls):
                             await db.rm_chat(chat_id)
                         return
 
-                try:
-                    if media and media.message_id:
-                        await app.delete_messages(
-                            chat_id=chat_id,
-                            message_ids=media.message_id,
-                            revoke=True,
-                        )
-                        media.message_id = 0
-                except Exception as e:
-                    logger.debug(
-                        f"Could not delete previous message in {chat_id}: {e}")
+                # Keep playback messages (including the public API button) visible.
+                # Do not auto-delete the previous song message when advancing the queue.
 
                 if not media and finished and await self._try_autoplay(
                     chat_id, target_chat, message_chat_id, finished

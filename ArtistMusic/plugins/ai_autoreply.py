@@ -55,6 +55,16 @@ def _db():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )"""
     )
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS known_members (
+            chat_id INTEGER NOT NULL,
+            user_id INTEGER NOT NULL,
+            display_name TEXT NOT NULL,
+            username TEXT,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY(chat_id, user_id)
+        )"""
+    )
     return conn
 
 
@@ -65,6 +75,29 @@ def _history(chat_id):
             (chat_id, MAX_HISTORY),
         ).fetchall()
     return [{"role": role, "content": content} for role, content in reversed(rows)]
+
+
+def _remember_member(chat_id, user_id, display_name, username):
+    """Store only Telegram profile details actually observed by this bot."""
+    with _db() as conn:
+        conn.execute(
+            """INSERT INTO known_members(chat_id, user_id, display_name, username, updated_at)
+               VALUES(?, ?, ?, ?, CURRENT_TIMESTAMP)
+               ON CONFLICT(chat_id, user_id) DO UPDATE SET
+                 display_name=excluded.display_name,
+                 username=excluded.username,
+                 updated_at=CURRENT_TIMESTAMP""",
+            (chat_id, user_id, display_name or "Unknown", username),
+        )
+
+
+def _known_members(chat_id):
+    with _db() as conn:
+        rows = conn.execute(
+            "SELECT user_id, display_name, username FROM known_members WHERE chat_id=? ORDER BY updated_at DESC LIMIT 100",
+            (chat_id,),
+        ).fetchall()
+    return rows
 
 
 def _save(chat_id, role, content):
@@ -138,6 +171,21 @@ async def _ask_ai(chat_id, prompt, sender_id=None, is_owner=False, sender_name=N
                           "and never guess or confuse one member's identity with another."
         ),
     })
+    members = _known_members(chat_id)
+    if members:
+        directory = "\\n".join(
+            f"Telegram ID {uid}: {name}" + (f" (@{username})" if username else "")
+            for uid, name, username in members
+        )
+        messages.append({
+            "role": "system",
+            "content": (
+                "Verified member directory for THIS chat, learned from actual Telegram messages. "
+                "When asked who owns an ID, match the exact numeric ID below and use its saved display name/username. "
+                "Never guess or invent a mapping. If an ID is not listed, say you have not seen that ID.\\n"
+                + directory
+            ),
+        })
     messages.extend(_history(history_key))
     messages.append({"role": "user", "content": prompt[:3000]})
 
@@ -437,6 +485,9 @@ async def ai_auto_reply(_, message: types.Message):
         try:
             sender_name = " ".join(part for part in [message.from_user.first_name, message.from_user.last_name] if part).strip()
             sender_username = message.from_user.username
+            _remember_member(
+                chat_id, sender_id, sender_name, sender_username
+            )
             answer = await _ask_ai(
                 chat_id, text, sender_id=sender_id, is_owner=is_owner,
                 sender_name=sender_name, sender_username=sender_username,

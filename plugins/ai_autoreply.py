@@ -169,7 +169,20 @@ async def _ask_ai(chat_id, prompt):
     answer = message_data.get("content", "") if isinstance(message_data, dict) else ""
     if not isinstance(answer, str) or not answer.strip():
         raise RuntimeError("AI provider returned an empty response")
-    return answer.strip()[:4000]
+    answer = answer.strip()
+    # Hard limit casual chat replies even if the model ignores the prompt.
+    # Explicit requests for explanations/details are allowed to be longer.
+    detailed_request = bool(re.search(
+        r"\b(explain|detail|detailed|describe|why|how|samjha|samjhao|vistaar)\b",
+        prompt.lower()
+    ))
+    if not detailed_request:
+        sentences = re.split(r"(?<=[.!?।])\s+", answer)
+        answer = " ".join(sentences[:2]).strip()
+        words = answer.split()
+        if len(words) > 24:
+            answer = " ".join(words[:24]).rstrip(" ,;:-") + "…"
+    return answer[:4000]
 
 
 # Public Telegram custom-emoji IDs from established animated emoji packs.

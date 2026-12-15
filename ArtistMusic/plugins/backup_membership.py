@@ -79,7 +79,10 @@ async def validate_backup_group():
     group=-9999,
 )
 async def backup_membership_gate(_, message):
-    if not message.from_user or message.from_user.is_bot:
+    if not message.from_user or message.from_user.is_bot or message.from_user.id == app.owner:
+        return
+
+    if not await db.get_backup_gate_enabled():
         return
 
     # Users already recorded in MongoDB before this feature are grandfathered in.
@@ -126,7 +129,10 @@ async def backup_membership_gate(_, message):
 @app.on_callback_query(group=-9999)
 async def backup_membership_callback_gate(_, query):
     """Prevent old inline keyboards from bypassing the membership requirement."""
-    if not query.from_user or query.from_user.is_bot:
+    if not query.from_user or query.from_user.is_bot or query.from_user.id == app.owner:
+        return
+
+    if not await db.get_backup_gate_enabled():
         return
 
     # Existing users must retain access to all bot buttons and callbacks.
@@ -163,6 +169,51 @@ async def backup_membership_callback_gate(_, query):
 
     query.stop_propagation()
 
+
+
+@app.on_message(filters.command("backup") & filters.private)
+async def backup_gate_panel(_, message):
+    if not message.from_user or message.from_user.id != app.owner:
+        return await message.reply_text("❌ Only the owner can manage Backup Join.")
+    enabled = await db.get_backup_gate_enabled()
+    status = "🟢 ON" if enabled else "🔴 OFF"
+    keyboard = InlineKeyboardMarkup([
+        [
+            InlineKeyboardButton("🟢 TURN ON", callback_data="backup_gate:on", style=ButtonStyle.SUCCESS),
+            InlineKeyboardButton("🔴 TURN OFF", callback_data="backup_gate:off", style=ButtonStyle.DANGER),
+        ],
+    ])
+    return await message.reply_text(
+        f"<b>BACKUP JOIN SETTINGS</b>\\n\\nStatus: <b>{status}</b>\\n\\n"
+        "ON: New users must join the backup group.\\n"
+        "OFF: Users can use the bot without joining.",
+        reply_markup=keyboard,
+    )
+
+
+@app.on_callback_query(filters.regex(r"^backup_gate:(on|off)$"))
+async def backup_gate_toggle(_, query):
+    if not query.from_user or query.from_user.id != app.owner:
+        return await query.answer("❌ Only the owner can change this setting.", show_alert=True)
+    enabled = query.data.endswith(":on")
+    await db.set_backup_gate_enabled(enabled)
+    status = "🟢 ON" if enabled else "🔴 OFF"
+    await query.answer(f"Backup Join {status}")
+    keyboard = InlineKeyboardMarkup([
+        [
+            InlineKeyboardButton("🟢 TURN ON", callback_data="backup_gate:on", style=ButtonStyle.SUCCESS),
+            InlineKeyboardButton("🔴 TURN OFF", callback_data="backup_gate:off", style=ButtonStyle.DANGER),
+        ],
+    ])
+    try:
+        await query.message.edit_text(
+            f"<b>BACKUP JOIN SETTINGS</b>\\n\\nStatus: <b>{status}</b>\\n\\n"
+            "ON: New users must join the backup group.\\n"
+            "OFF: Users can use the bot without joining.",
+            reply_markup=keyboard,
+        )
+    except Exception:
+        pass
 
 logger.info(
     "Backup membership gate plugin registered | group_id=%s",

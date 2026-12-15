@@ -142,6 +142,20 @@ class MongoDB:
         await self.mongo.close()
         logger.info("Database connection closed.")
 
+    # BACKUP JOIN GATE METHODS
+    async def get_backup_gate_enabled(self) -> bool:
+        """Return the persisted backup-group join requirement (default ON)."""
+        doc = await self.cache.find_one({"_id": "backup_join_gate"})
+        return bool(doc.get("enabled", True)) if doc else True
+
+    async def set_backup_gate_enabled(self, enabled: bool) -> None:
+        """Persist the backup-group join requirement across restarts."""
+        await self.cache.update_one(
+            {"_id": "backup_join_gate"},
+            {"$set": {"enabled": bool(enabled)}},
+            upsert=True,
+        )
+
     # CACHE
     async def get_call(self, chat_id: int) -> bool:
         return chat_id in self.active_calls

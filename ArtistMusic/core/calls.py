@@ -381,6 +381,7 @@ class TgCall(PyTgCalls):
                     InlineKeyboardButton(
                         text="🎵 MUSIC BOT API",
                         url="https://t.me/smart_key_api_ManagerBot",
+                        style=enums.ButtonStyle.SUCCESS,
                     )
                 ])
 

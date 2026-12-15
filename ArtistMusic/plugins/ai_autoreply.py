@@ -163,8 +163,9 @@ async def _ask_ai(chat_id, prompt, sender_id=None, is_owner=False, sender_name=N
             f"Their Telegram display name is: {sender_name or 'Unknown'}. "
             "They do not have a public Telegram username set. "
         ) + (
-            "This sender IS the verified owner. Address him as SMART BOY and, when useful, "
-            "identify his Telegram username as @SMART_OPll. Never call the owner Artist. "
+            "This sender IS the verified owner. Do NOT repeat or force a name in every reply. "
+            "Use SMART BOY or @SMART_OPll only occasionally when it sounds natural or directly relevant; "
+            "usually reply naturally without using any name. Never call the owner Artist. "
             if is_owner else "This sender is NOT the owner. Address this person by their actual Telegram "
                           "display name when natural; their username may be used as @username. "
                           "Never call anyone Artist, never call them SMART BOY unless their actual name says so, "

@@ -26,6 +26,8 @@ import asyncio
 import html
 import logging
 
+from nextgram import rich_edit, rich_heading, rich_note, rich_reply
+
 logger = logging.getLogger(__name__)
 
 
@@ -76,8 +78,9 @@ async def safe_edit(message, text, **kwargs):
         True if successful, False otherwise
     """
     try:
-        await message.edit_text(text, **kwargs)
-        return True
+        rich_text = rich_heading("🎧 Nᴀɪʀᴀ X Mᴜsɪᴄ", level=3) + rich_note(text)
+        result = await rich_edit(message, rich_text, **kwargs)
+        return result is not None
     except FloodWait as e:
         await asyncio.sleep(e.value)
         try:
@@ -269,7 +272,10 @@ async def play_hndlr(
     _searching_msg = _searching_text(_label)
 
     try:
-        sent = await safe_reply(m, _searching_msg)
+        rich_status = rich_heading("🎧 Nᴀɪʀᴀ X Mᴜsɪᴄ", level=3) + rich_note(_searching_msg)
+        sent = await rich_reply(m, rich_status, quote=True)
+        if sent is None:
+            sent = await safe_reply(m, _searching_msg)
     except FloodWait as e:
         await asyncio.sleep(e.value)
         try:

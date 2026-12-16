@@ -24,6 +24,40 @@ from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from ArtistMusic import app, config, db, lang
 from ArtistMusic.helpers import buttons, utils
 
+# NEXTGRAM rich-message integration. The regular Telegram reply remains the
+# fallback when the installed client/API does not support native rich messages.
+try:
+    from nextgram import RICH_AVAILABLE, rich_send, rich_heading, rich_kv_table, rich_note, rich_esc
+except Exception:
+    RICH_AVAILABLE = False
+    rich_send = rich_heading = rich_kv_table = rich_note = rich_esc = None
+
+
+async def _send_nextgram_start(message, text, markup):
+    """Send the Naira start screen using Nextgram when supported."""
+    if not RICH_AVAILABLE or not rich_send:
+        return False
+    user = rich_esc(message.from_user.first_name or "there")
+    body = (
+        rich_heading("Nᴀɪʀᴀ X Mᴜsɪᴄ 🎧", level=2)
+        + rich_note("Welcome to your music world, " + user + " ♡")
+        + rich_kv_table([
+            ("🎵 Music", "Stream & Download"),
+            ("🤖 AI", "AI-powered chatting"),
+            ("👥 Groups", "Add me to your group"),
+            ("👑 Owner", "@SMART_OPll"),
+        ])
+        + "<p>Choose an option below to continue.</p>"
+    )
+    await rich_send(
+        app,
+        message.chat.id,
+        body,
+        reply_markup=markup,
+        reply_to_message_id=message.id,
+    )
+    return True
+
 
 # Backup-group membership is checked directly inside /start as a reliable
 # fallback to the global message gate.
@@ -156,26 +190,37 @@ async def start(_, message: types.Message):
         "START_IMAGE", "https://PurviBox.vercel.app/1797239784988.jpg"
     ).strip()
 
-    try:
-        await utils.reply(
-            message,
-            photo=start_image,
-            caption=_text,
-            reply_markup=key,
-            quote=not private,
-        )
-    except errors.ChatSendPhotosForbidden:
+    sent_rich = False
+    if private:
+        try:
+            sent_rich = await _send_nextgram_start(message, _text, key)
+        except Exception as exc:
+            # Keep the existing welcome flow reliable if Telegram rejects a
+            # rich-message entity or the client build lacks Bot API support.
+            from ArtistMusic import logger
+            logger.warning("Nextgram /start fallback: %s", exc)
+
+    if not sent_rich:
         try:
             await utils.reply(
                 message,
-                text=_text,
+                photo=start_image,
+                caption=_text,
                 reply_markup=key,
                 quote=not private,
             )
+        except errors.ChatSendPhotosForbidden:
+            try:
+                await utils.reply(
+                    message,
+                    text=_text,
+                    reply_markup=key,
+                    quote=not private,
+                )
+            except Exception:
+                pass
         except Exception:
             pass
-    except Exception:
-        pass
 
     if private:
         if await db.is_user(message.from_user.id):

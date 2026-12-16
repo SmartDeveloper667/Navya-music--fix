@@ -80,7 +80,11 @@ async def safe_edit(message, text, **kwargs):
     try:
         rich_text = rich_heading("🎧 Nᴀɪʀᴀ X Mᴜsɪᴄ", level=3) + rich_note(text)
         result = await rich_edit(message, rich_text, **kwargs)
-        return result is not None
+        if result is not None:
+            return True
+        # Keep the original Kurigram edit path as a final compatibility fallback.
+        await message.edit_text(text, **kwargs)
+        return True
     except FloodWait as e:
         await asyncio.sleep(e.value)
         try:

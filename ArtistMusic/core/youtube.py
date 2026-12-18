@@ -63,8 +63,11 @@ class YouTube:
             r"([A-Za-z0-9_-]{11}|PL[A-Za-z0-9_-]+)([&?][^\s]*)?"
         )
 
-        # Cache search results (10 minute TTL)
+        # Search cache + in-flight deduplication (avoids repeated YouTube requests)
         self.search_cache = {}
+        self._search_inflight: dict[str, asyncio.Task] = {}
+        self._search_cache_ttl = 1800
+        self._search_cache_limit = 500
         self._download_semaphore = asyncio.Semaphore(5)
         self._max_video_height = config.VIDEO_MAX_HEIGHT
 
@@ -752,13 +755,15 @@ class YouTube:
                     url=canonical_url,
                     is_live=False,
                 )
-        cache_key = query
+        # Normalize equivalent queries so casing/extra spaces reuse the same cache.
+        cache_key = " ".join(query.casefold().split())
         current_time = asyncio.get_running_loop().time()
 
-        # Check cache
-        if cache_key in self.search_cache:
-            cached_result, cache_timestamp = self.search_cache[cache_key]
-            if current_time - cache_timestamp < 600:  # 10 minutes TTL
+        cached = self.search_cache.get(cache_key)
+        if cached:
+            cached_result, cache_timestamp = cached
+            if current_time - cache_timestamp < self._search_cache_ttl:
+                logger.info("⚡ [SEARCH CACHE HIT]")
                 fresh = replace(cached_result)
                 fresh.message_id = m_id
                 fresh.file_path = None
@@ -766,45 +771,70 @@ class YouTube:
                 fresh.time = 0
                 fresh.video = False
                 return fresh
+            self.search_cache.pop(cache_key, None)
+
+        # If the same query is already being searched, share that request.
+        task = self._search_inflight.get(cache_key)
+        if task is None or task.done():
+            task = asyncio.create_task(self._search_text_uncached(query, cache_key))
+            self._search_inflight[cache_key] = task
 
         try:
+            result = await asyncio.shield(task)
+        finally:
+            if task.done() and self._search_inflight.get(cache_key) is task:
+                self._search_inflight.pop(cache_key, None)
+
+        if result is None:
+            return None
+
+        fresh = replace(result)
+        fresh.message_id = m_id
+        fresh.file_path = None
+        fresh.user = None
+        fresh.time = 0
+        fresh.video = False
+        return fresh
+
+    async def _search_text_uncached(self, query: str, cache_key: str) -> Track | None:
+        """Run one YouTube search per normalized query and cache its result."""
+        try:
             search_started = time.monotonic()
-            _search = VideosSearch(query, limit=1)
-            results = await _search.next()
-            logger.info(f"⏱️ [YOUTUBE SEARCH] Completed in {time.monotonic() - search_started:.2f}s")
+            results = await VideosSearch(query, limit=1).next()
+            elapsed = time.monotonic() - search_started
+            logger.info(f"⏱️ [YOUTUBE SEARCH] Completed in {elapsed:.2f}s")
         except Exception as e:
             logger.warning(f"⚠️ YouTube search failed for '{query}': {e}")
             return None
 
-        if results and results["result"]:
-            data = results["result"][0]
-            duration = data.get("duration")
-            is_live = duration is None or duration == "LIVE"
+        items = (results or {}).get("result") or []
+        if not items:
+            return None
 
-            track = Track(
-                id=data.get("id"),
-                channel_name=data.get("channel", {}).get("name"),
-                duration=duration if not is_live else "LIVE",
-                duration_sec=0 if is_live else utils.to_seconds(duration),
-                message_id=m_id,
-                title=data.get("title")[:25],
-                thumbnail=data.get("thumbnails", [{}])[-1].get("url").split("?")[0],
-                url=data.get("link"),
-                view_count=data.get("viewCount", {}).get("short"),
-                is_live=is_live,
-            )
+        data = items[0]
+        duration = data.get("duration")
+        is_live = duration is None or duration == "LIVE"
+        thumbnails = data.get("thumbnails") or []
+        thumbnail = (thumbnails[-1].get("url") or "").split("?")[0] if thumbnails else None
+        title = data.get("title") or query
+        track = Track(
+            id=data.get("id"),
+            channel_name=(data.get("channel") or {}).get("name") or "YouTube",
+            duration=duration if not is_live else "LIVE",
+            duration_sec=0 if is_live else utils.to_seconds(duration),
+            message_id=0,
+            title=title[:25],
+            thumbnail=thumbnail,
+            url=data.get("link"),
+            view_count=(data.get("viewCount") or {}).get("short"),
+            is_live=is_live,
+        )
 
-            # Cache result
-            self.search_cache[cache_key] = (track, current_time)
-            
-            # Clean old cache entries
-            if len(self.search_cache) > 100:
-                oldest_key = min(self.search_cache.keys(),
-                                 key=lambda k: self.search_cache[k][1])
-                del self.search_cache[oldest_key]
-
-            return replace(track)
-        return None
+        self.search_cache[cache_key] = (track, asyncio.get_running_loop().time())
+        if len(self.search_cache) > self._search_cache_limit:
+            oldest_key = min(self.search_cache, key=lambda key: self.search_cache[key][1])
+            self.search_cache.pop(oldest_key, None)
+        return track
 
     async def playlist(self, limit: int, user: str, url: str) -> list[Track]:
         """Extract tracks from a YouTube playlist."""

@@ -797,17 +797,45 @@ class YouTube:
         return fresh
 
     async def _search_text_uncached(self, query: str, cache_key: str) -> Track | None:
-        """Run one YouTube search per normalized query and cache its result."""
-        try:
-            search_started = time.monotonic()
-            results = await VideosSearch(query, limit=1).next()
-            elapsed = time.monotonic() - search_started
-            logger.info(f"⏱️ [YOUTUBE SEARCH] Completed in {elapsed:.2f}s")
-        except Exception as e:
-            logger.warning(f"⚠️ YouTube search failed for '{query}': {e}")
-            return None
+        """Search through SMART MUSIC API first, then fall back to py_yt."""
+        search_started = time.monotonic()
+        items = []
 
-        items = (results or {}).get("result") or []
+        # The API endpoint returns the same compact result shape used below.
+        if self.enable_api and self.api_url and self.artistbots_key:
+            try:
+                params = {"q": query, "limit": 1, "api_key": self.artistbots_key}
+                timeout = aiohttp.ClientTimeout(total=min(float(self.api_timeout), 8.0))
+                async with aiohttp.ClientSession() as session:
+                    async with session.get(
+                        f"{self.api_url.rstrip('/')}/search",
+                        params=params,
+                        timeout=timeout,
+                    ) as response:
+                        if response.status == 200:
+                            payload = await response.json(content_type=None)
+                            if isinstance(payload, dict):
+                                items = payload.get("result") or []
+                        else:
+                            logger.warning(
+                                f"⚠️ [SEARCH API] HTTP {response.status}; falling back to YouTube search"
+                            )
+            except Exception as e:
+                logger.warning(
+                    f"⚠️ [SEARCH API] {type(e).__name__}; falling back to YouTube search"
+                )
+
+        # Keep the existing provider as a fallback so API outages don't break /play.
+        if not items:
+            try:
+                results = await VideosSearch(query, limit=1).next()
+                items = (results or {}).get("result") or []
+            except Exception as e:
+                logger.warning(f"⚠️ YouTube search failed for '{query}': {e}")
+                return None
+
+        elapsed = time.monotonic() - search_started
+        logger.info(f"⏱️ [YOUTUBE SEARCH] Completed in {elapsed:.2f}s")
         if not items:
             return None
 
@@ -817,16 +845,18 @@ class YouTube:
         thumbnails = data.get("thumbnails") or []
         thumbnail = (thumbnails[-1].get("url") or "").split("?")[0] if thumbnails else None
         title = data.get("title") or query
+        channel = data.get("channel") or {}
+        view_count = data.get("viewCount") or {}
         track = Track(
             id=data.get("id"),
-            channel_name=(data.get("channel") or {}).get("name") or "YouTube",
+            channel_name=channel.get("name") or data.get("uploader") or "YouTube",
             duration=duration if not is_live else "LIVE",
             duration_sec=0 if is_live else utils.to_seconds(duration),
             message_id=0,
             title=title[:25],
             thumbnail=thumbnail,
-            url=data.get("link"),
-            view_count=(data.get("viewCount") or {}).get("short"),
+            url=data.get("link") or data.get("webpage_url"),
+            view_count=view_count.get("short") if isinstance(view_count, dict) else str(view_count or ""),
             is_live=is_live,
         )
 
